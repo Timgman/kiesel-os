@@ -57,6 +57,7 @@ echo "--- Kiesel-Dateien"; ls $M/usr/local/bin/ $M/etc/xdg/quickshell/dms-plugin
 ls -a $M/home/tim/.config/dms $M/home/tim/.config/hypr
 echo "--- AUR-Pakete"; chroot $M pacman -Q paru-bin dux-greeter-bin || true
 echo "--- greetd"; cat $M/etc/greetd/config.toml
+ls -la $M/var/cache/dms-greeter 2>&1 | head; ls $M/usr/share/wayland-sessions
 echo "--- Sicherungspunkte (wie die App sie zeigt)"
 arch-chroot $M kiesel-zuruecksetzen --list || true
 

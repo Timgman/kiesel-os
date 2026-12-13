@@ -48,6 +48,9 @@ Server = file://$AURREPO
 CONF
 fi
 
+# Nur die Kiesel-Sitzung im Anmeldebildschirm (ohne uwsm-Variante von Hyprland)
+sed -i '/^\[options\]/a NoExtract = usr/share/wayland-sessions/hyprland-uwsm.desktop' "$PROFILE/pacman.conf"
+
 # ------------------------------------------------------------ 3. Pakete
 info "Füge Pakete von Kiesel OS Web hinzu…"
 {

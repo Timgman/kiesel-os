@@ -220,8 +220,13 @@ systemctl --global enable kiesel-icons.path || true
 # Anmeldebildschirm im Kiesel-Look (greetd + DMS-Greeter)
 kiesel-greetd-config
 if command -v dms-greeter >/dev/null; then
-    HOME="/home/$USERNAME" dms-greeter sync >/dev/null 2>&1 || true
+    SUDO_USER=$USERNAME HOME="/home/$USERNAME" dms-greeter sync 2>&1 | tail -n 5 || true
 fi
+# Nur die Kiesel-Sitzung anbieten: die uwsm-Variante von Hyprland braucht ein Paket,
+# das Kiesel nicht nutzt, und würde sonst im Anmeldebildschirm vorausgewählt
+rm -f /usr/share/wayland-sessions/hyprland-uwsm.desktop
+grep -q 'hyprland-uwsm.desktop' /etc/pacman.conf \
+    || sed -i '/^\[options\]/a NoExtract = usr/share/wayland-sessions/hyprland-uwsm.desktop' /etc/pacman.conf
 
 # Flathub für den App-Store Bazaar
 flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo || true
