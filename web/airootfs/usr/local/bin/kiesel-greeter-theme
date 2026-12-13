@@ -25,7 +25,7 @@ elif command -v matugen >/dev/null; then
     wall=$(jq -r '.wallpaperPath // empty' "$SESSION" 2>/dev/null)
     scheme=$(jq -r '.matugenScheme // "scheme-tonal-spot"' "$SETTINGS" 2>/dev/null)
     if [[ -f $wall ]]; then
-        matugen image "$wall" -t "$scheme" --json hex --dry-run 2>/dev/null | python3 -c '
+        matugen image "$wall" -t "$scheme" --prefer saturation --json hex --dry-run 2>/dev/null | python3 -c '
 import json, sys
 d = json.load(sys.stdin)
 c = d.get("colors", d)
