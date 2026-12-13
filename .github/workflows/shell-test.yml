@@ -43,6 +43,11 @@ jobs:
           for q in dux greeter-dms dms-greeter; do
             curl -s "https://aur.archlinux.org/rpc/v5/search/$q?by=name" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR-Suche', r['Name'], r['Version'], (r.get('Description') or '')[:80]) for r in d['results']]"
           done
+      - name: Gear Lever auf Flathub prüfen
+        run: |
+          pacman -S --noconfirm --needed flatpak fuse2 >/dev/null
+          flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-info --system flathub it.mijorus.gearlever
       - name: AUR-Pakete bauen und installieren (paru, Anmeldebildschirm)
         run: |
           bash web/build-aur.sh /tmp/kiesel-aur

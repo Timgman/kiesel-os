@@ -30,6 +30,7 @@ org.gnome.Decibels          music_note
 org.gnome.baobab            pie_chart
 org.gnome.DiskUtility       hard_drive
 io.github.kolunmi.Bazaar    shopping_bag
+it.mijorus.gearlever        apps
 dev.duxlabs.shell           settings
 kiesel-install              install_desktop
 kiesel-help                 help

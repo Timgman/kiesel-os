@@ -13,6 +13,13 @@ if command -v dms-greeter >/dev/null && id -nG | grep -qw greeter; then
     ( sleep 15; dms-greeter sync --profile >/dev/null 2>&1 ) &
 fi
 
+# Gear Lever (AppImages) nachinstallieren, falls es noch fehlt – sobald Internet da ist
+if command -v flatpak >/dev/null && ! flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
+    ( command -v nm-online >/dev/null && nm-online -q -t 120
+      flatpak remote-add --if-not-exists --user flathub /usr/share/kiesel-web/flathub.flatpakrepo >/dev/null 2>&1
+      flatpak install --user -y --noninteractive flathub it.mijorus.gearlever >/dev/null 2>&1 ) &
+fi
+
 # Live-System: Installer-Hinweis einmal anzeigen
 if [[ -d /run/archiso && ! -f $HOME/.cache/kiesel-live-hinweis ]]; then
     mkdir -p "$HOME/.cache"; touch "$HOME/.cache/kiesel-live-hinweis"

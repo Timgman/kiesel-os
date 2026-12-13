@@ -92,6 +92,7 @@ baobab
 # --- Apps installieren: Bazaar (Flathub) + Flatpak ---
 bazaar
 flatpak
+fuse2
 
 # --- Schriften & Symbole (offene Lizenzen) ---
 ttf-roboto

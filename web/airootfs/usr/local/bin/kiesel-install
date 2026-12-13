@@ -159,6 +159,9 @@ fi
 
 # Flathub für den App-Store Bazaar
 flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo || true
+# Gear Lever: AppImages per Doppelklick installieren (klappt das hier nicht,
+# holt kiesel-session-start es bei der ersten Anmeldung nach)
+flatpak install --system -y --noninteractive flathub it.mijorus.gearlever || true
 
 bootctl install
 cat > /boot/loader/loader.conf <<LOADER

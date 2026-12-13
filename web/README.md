@@ -11,7 +11,7 @@ Gebaut für das **ASUS Vivobook (Ryzen 3 3200U, Radeon Vega 3, 20 GB RAM)**.
 * **15 Desktop-Widgets** im Pixel-Stil, jedes mit eigener Farbe, Form und Deckkraft (siehe unten)
 * **Themed Icons** wie am Pixel: einfarbige Symbole auf Kacheln in den Farben des Hintergrunds
 * **Chromium** (Open Source) als Mittelpunkt, **Web-Apps** (Gmail, YouTube, Drive, Docs, Kalender) in eigenen Fenstern
-* **Apps installieren** ohne Terminal: App-Store **Bazaar** (Flathub) und **Apps installieren** (Arch + AUR mit paru)
+* **Apps installieren** ohne Terminal: App-Store **Bazaar** (Flathub) und **Apps installieren** (Arch + AUR mit paru), dazu **Gear Lever** für AppImages
 * Schlanke Apps im Material-/Adwaita-Stil: Dateien, Terminal, Texteditor, Bilder, PDF, Rechner, Kamera, Video, Musik
 
 Es werden keine Google-Logos oder anderen proprietären Assets verwendet. Die Schrift Google Sans Flex steht unter
