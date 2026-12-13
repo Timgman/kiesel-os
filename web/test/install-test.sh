@@ -85,7 +85,7 @@ qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 4 \
     -drive if=pflash,format=raw,readonly=on,file="$OVMF" \
     -drive if=pflash,format=raw,file="$OUT/vars.fd" \
     -drive file="$IMG",format=raw,if=virtio \
-    -vga virtio -display none -serial file:"$OUT/serial.log" \
+    -vga std -display none -serial file:"$OUT/serial.log" \
     -monitor unix:"$OUT/mon.sock",server,nowait -nic user,model=virtio-net-pci &
 QPID=$!
 mon() { python3 - "$OUT/mon.sock" "$1" <<'PY'
@@ -95,6 +95,7 @@ s.sendall((sys.argv[2] + "\n").encode()); time.sleep(1.5); s.close()
 PY
 }
 sleep 4
+kill -0 $QPID 2>/dev/null || { echo "FEHLER: QEMU ist nicht gestartet"; exit 1; }
 n=0
 for t in 6 30 60 60 90; do
     sleep $t; n=$((n + 1))
