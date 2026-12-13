@@ -21,7 +21,12 @@ DesktopPluginComponent {
 
     function load() {
         const v = getData("items", []);
-        items = Array.isArray(v) ? v : [];
+        // Kann als JS-Array oder als Qt-Liste ankommen: in ein echtes Array umwandeln
+        try {
+            items = v && v.length !== undefined ? JSON.parse(JSON.stringify(v)) : [];
+        } catch (e) {
+            items = [];
+        }
     }
     function save(list) {
         items = list;
@@ -45,6 +50,7 @@ DesktopPluginComponent {
     }
 
     onPluginServiceChanged: load()
+    onInstanceDataChanged: load()
     Component.onCompleted: load()
 
     KieselSurface {

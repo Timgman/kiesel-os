@@ -6,6 +6,8 @@ on:
     paths:
       - "web/shell/**"
       - "web/airootfs/etc/skel/.config/dms/**"
+      - "web/packages.txt"
+      - "web/aur.txt"
       - "web/airootfs/etc/skel/.local/state/dms/**"
       - ".github/workflows/shell-test.yml"
 
@@ -24,11 +26,21 @@ jobs:
           pacman -Syu --noconfirm --needed git python sway grim dbus \
             dux-shell quickshell matugen dgop qt6-multimedia \
             ttf-roboto noto-fonts noto-fonts-emoji papirus-icon-theme \
-            upower bluez networkmanager libnotify glibc-locales imagemagick
+            upower bluez networkmanager libnotify glibc-locales imagemagick mesa
           sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen
           pacman -Qi dux-shell | head -5
           pacman -Ql dux-shell | grep -E "/usr/bin|quickshell/[^/]*/$" | head -20
       - uses: actions/checkout@v4
+      - name: Paketliste prüfen
+        run: |
+          mapfile -t P < <(grep -vE '^[[:space:]]*(#|$)' web/packages.txt | tr -d ' \t')
+          for p in "${P[@]}"; do pacman -Si "$p" >/dev/null 2>&1 || echo "FEHLT im Repo: $p"; done
+          echo "Repo-Pakete geprüft: ${#P[@]}"
+          names=$(grep -vE '^[[:space:]]*(#|$)' web/aur.txt | sed 's/^/arg[]=/' | paste -sd'&')
+          curl -s "https://aur.archlinux.org/rpc/v5/info?$names" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR', r['Name'], r['Version'], 'Abhängig:', r.get('Depends')) for r in d['results']]"
+          for q in dux greeter-dms dms-greeter; do
+            curl -s "https://aur.archlinux.org/rpc/v5/search/$q?by=name" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR-Suche', r['Name'], r['Version'], (r.get('Description') or '')[:80]) for r in d['results']]"
+          done
       - name: Shell starten und Bildschirmfotos machen
         run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
       - uses: actions/upload-artifact@v4

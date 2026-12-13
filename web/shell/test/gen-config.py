@@ -44,6 +44,9 @@ session["wallpaperPath"] = wallpaper
 session["desktopWidgetInstancePositions"] = positions
 os.makedirs(f"{home}/.config/dms", exist_ok=True)
 os.makedirs(f"{home}/.local/state/dms", exist_ok=True)
+# Willkommens- und Neuigkeiten-Fenster der Shell überspringen
+for marker in (".firstlaunch", ".changelog-2.1", ".changelog-2.2"):
+    open(f"{home}/.config/dms/{marker}", "w").close()
 json.dump(settings, open(f"{home}/.config/dms/settings.json", "w"), indent=2)
 json.dump(session, open(f"{home}/.local/state/dms/session.json", "w"), indent=2)
 print("Konfiguration geschrieben")

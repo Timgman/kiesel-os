@@ -22,7 +22,8 @@ fi
 export HOME=/tmp/kieseltest-home
 export XDG_RUNTIME_DIR=/tmp/kieseltest-run
 rm -rf "$HOME" "$XDG_RUNTIME_DIR"
-mkdir -p "$HOME/Bilder" "$XDG_RUNTIME_DIR"
+mkdir -p "$HOME/Bilder" "$XDG_RUNTIME_DIR" "$HOME/.config"
+echo 'XDG_PICTURES_DIR="$HOME/Bilder"' > "$HOME/.config/user-dirs.dirs"
 chmod 700 "$XDG_RUNTIME_DIR"
 export XDG_PICTURES_DIR="$HOME/Bilder"
 export LANG=de_DE.UTF-8 LC_ALL=de_DE.UTF-8
@@ -36,8 +37,14 @@ output HEADLESS-1 resolution 1920x1080 scale 1
 default_border none
 CONF
 
-export WLR_BACKENDS=headless WLR_RENDERER=pixman WLR_LIBINPUT_NO_DEVICES=1
-export QT_QUICK_BACKEND=software QS_DISABLE_CRASH_HANDLER=1
+# OpenGL über Mesa (llvmpipe), damit Effekte wie im echten System gezeichnet werden.
+# RENDER=software schaltet auf reines Software-Zeichnen um (ohne Effekte).
+export WLR_BACKENDS=headless WLR_LIBINPUT_NO_DEVICES=1 QS_DISABLE_CRASH_HANDLER=1
+if [ "${RENDER:-gl}" = software ]; then
+    export WLR_RENDERER=pixman QT_QUICK_BACKEND=software
+else
+    export WLR_RENDERER=gles2 LIBGL_ALWAYS_SOFTWARE=1 GALLIUM_DRIVER=llvmpipe
+fi
 
 shot() { # Name, Wartezeit
     sleep "$2"
@@ -50,7 +57,7 @@ run_round() { # Name, Farbvariante
     dbus-run-session -- bash -c '
         sway -c "$HOME/sway.conf" -d >"$OUT/sway-'"$name"'.log" 2>&1 &
         for i in $(seq 1 50); do ls "$XDG_RUNTIME_DIR"/wayland-* >/dev/null 2>&1 && break; sleep 0.2; done
-        if ! ls "$XDG_RUNTIME_DIR"/wayland-? >/dev/null 2>&1; then echo "sway startet nicht:"; tail -30 "$OUT/sway-'"$name"'.log"; exit 1; fi
+        if ! ls "$XDG_RUNTIME_DIR"/wayland-? >/dev/null 2>&1; then echo "sway startet nicht:"; tail -30 "$OUT/sway-'"$name"'.log"; exit 3; fi
         export WAYLAND_DISPLAY=$(basename "$(ls "$XDG_RUNTIME_DIR"/wayland-? | head -1)")
         export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.* 2>/dev/null | head -1)
         echo "Wayland: $WAYLAND_DISPLAY"
@@ -70,7 +77,7 @@ run_round() { # Name, Farbvariante
     '
 }
 
-run_round desktop ""
+run_round desktop "" || { [ $? = 3 ] && [ "${RENDER:-gl}" != software ] && export RENDER=software WLR_RENDERER=pixman QT_QUICK_BACKEND=software && echo "Nutze Software-Zeichnen" && run_round desktop ""; }
 run_round neutral surface
 run_round kraeftig strong
 

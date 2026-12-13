@@ -1,12 +1,14 @@
 # Kiesel OS Web – Pakete für Live-System UND installiertes System
 # (eine Zeile pro Paket, alles aus den offiziellen Arch-Repos core/extra)
 # Eigene Programme dazu? Einfach eine Zeile ergänzen und das ISO neu bauen.
+# Programme aus dem AUR stehen in aur.txt.
 
 # --- Basis ---
 base
 linux
 linux-firmware
 amd-ucode
+intel-ucode
 sof-firmware
 mkinitcpio
 e2fsprogs
@@ -20,6 +22,8 @@ wget
 bash-completion
 fwupd
 xdg-user-dirs
+xdg-utils
+base-devel
 
 # --- Grafik: AMD Ryzen 3 3200U / Radeon Vega 3 (amdgpu) ---
 mesa
@@ -38,51 +42,57 @@ pipewire-alsa
 pipewire-jack
 wireplumber
 power-profiles-daemon
+upower
+brightnessctl
 
-# --- Oberfläche: KDE Plasma 6 im Shelf-Layout ---
-sddm
-sddm-kcm
-xorg-server
-plasma-desktop
-plasma-workspace
-kwin
-kscreen
-powerdevil
-plasma-nm
-plasma-pa
-bluedevil
-kdeplasma-addons
-kde-gtk-config
-breeze
-breeze-gtk
-xdg-desktop-portal-kde
-systemsettings
-kinfocenter
-kmenuedit
-plasma-systemmonitor
-kwallet-pam
-kwalletmanager
+# --- Oberfläche: Hyprland + Kiesel-Shell (Dux/DMS, Material You) ---
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+dux-shell
+quickshell
+matugen
+dgop
+qt6-multimedia
+qt6-wayland
+qt5-wayland
+qt6ct
+cava
+wtype
+wl-clipboard
+cliphist
+accountsservice
+polkit
+gnome-keyring
+greetd
+adw-gtk-theme
+khal
 
 # --- Browser (Mittelpunkt des Systems) ---
 chromium
 
-# --- Kleine Apps (Dateien, Terminal, Bilder, PDF, Screenshots …) ---
-dolphin
-konsole
-kio-extras
-ffmpegthumbs
-ark
-gwenview
-okular
-kcalc
-kate
-spectacle
-discover
+# --- Apps (schlicht, im Material-/Adwaita-Stil) ---
+nautilus
+gnome-console
+gnome-text-editor
+gnome-calculator
+gnome-disk-utility
+loupe
+papers
+file-roller
+snapshot
+showtime
+decibels
+baobab
+
+# --- Apps installieren: Bazaar (Flathub) + Flatpak ---
+bazaar
 flatpak
 
 # --- Schriften & Symbole (offene Lizenzen) ---
 ttf-roboto
 ttf-roboto-mono
+ttf-fira-code
 noto-fonts
 noto-fonts-emoji
 papirus-icon-theme
@@ -90,3 +100,4 @@ papirus-icon-theme
 # --- Multimedia ---
 ffmpeg
 gst-plugins-good
+gst-plugin-pipewire

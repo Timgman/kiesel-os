@@ -1,0 +1,4 @@
+# Kiesel OS Web – Pakete aus dem AUR (Arch User Repository)
+# Werden beim ISO-Bau automatisch gebaut und mitgeliefert.
+paru-bin
+dux-greeter-bin
