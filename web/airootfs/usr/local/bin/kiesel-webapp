@@ -1,0 +1,90 @@
+#!/usr/bin/env bash
+# kiesel-webapp – Webseiten als eigene App-Fenster (Chromium --app), wie bei ChromeOS.
+#
+#   kiesel-webapp add "Name" https://adresse [Symbol]   Web-App anlegen (nur für dich)
+#   kiesel-webapp remove "Name"                          Web-App entfernen
+#   kiesel-webapp list                                    alle Web-Apps anzeigen
+#   kiesel-webapp sync DATEI ZIELORDNER                   (ISO-Bau) Web-Apps aus webapps.txt erzeugen
+#
+# Die Apps erscheinen sofort im Launcher und lassen sich per Rechtsklick → "An Leiste anheften"
+# in die Leiste legen. Symbol: ein Name aus dem Symbol-Design (z. B. internet-mail) oder ein Pfad zu einer PNG/SVG.
+set -Eeuo pipefail
+
+USER_DIR=${XDG_DATA_HOME:-$HOME/.local/share}/applications
+
+slug() { tr '[:upper:]' '[:lower:]' <<<"$1" | sed -E 's/[^a-z0-9]+/-/g; s/^-+|-+$//g'; }
+
+# Fensterklasse, die Chromium für --app=URL setzt. Damit ordnet die Leiste
+# das Fenster dem richtigen Symbol zu (statt dem Chromium-Symbol).
+wmclass() {
+    local rest=${1#*://} host path
+    host=${rest%%/*}
+    path=${rest#"$host"}; path=${path#/}
+    printf 'chrome-%s__%s-Default' "$host" "${path//\//_}"
+}
+
+write_entry() {  # write_entry DATEI NAME URL SYMBOL
+    local file=$1 name=$2 url=$3 icon=${4:-applications-internet}
+    mkdir -p "$(dirname "$file")"
+    cat > "$file" <<ENTRY
+[Desktop Entry]
+Type=Application
+Name=$name
+Comment=Web-App ($url)
+Exec=chromium --app=$url
+Icon=$icon
+StartupWMClass=$(wmclass "$url")
+Categories=Network;
+Keywords=web;app;
+X-Kiesel-WebApp=true
+ENTRY
+}
+
+case ${1:-} in
+    add)
+        [[ $# -ge 3 ]] || { echo "Aufruf: kiesel-webapp add \"Name\" https://adresse [Symbol]" >&2; exit 1; }
+        name=$2 url=$3 icon=${4:-applications-internet}
+        [[ $url =~ ^https?:// ]] || url="https://$url"
+        [[ $url == */ || $url == *\?* ]] || [[ ${url#*://} == */* ]] || url="$url/"
+        file="$USER_DIR/kiesel-webapp-$(slug "$name").desktop"
+        write_entry "$file" "$name" "$url" "$icon"
+        command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
+        echo "Angelegt: $name → $url"
+        echo "Zu finden im Launcher; Rechtsklick → \"An Leiste anheften\"."
+        ;;
+    remove)
+        [[ $# -ge 2 ]] || { echo "Aufruf: kiesel-webapp remove \"Name\"" >&2; exit 1; }
+        file="$USER_DIR/kiesel-webapp-$(slug "$2").desktop"
+        if [[ -f $file ]]; then
+            rm -f "$file"
+        else
+            # vorinstallierte App: nur für diesen Benutzer ausblenden
+            sys=/usr/share/applications/kiesel-webapp-$(slug "$2").desktop
+            [[ -f $sys ]] || { echo "Keine Web-App \"$2\" gefunden." >&2; exit 1; }
+            mkdir -p "$USER_DIR"
+            printf '[Desktop Entry]\nType=Application\nName=%s\nHidden=true\n' "$2" > "$file"
+        fi
+        command -v kbuildsycoca6 >/dev/null && kbuildsycoca6 >/dev/null 2>&1 || true
+        echo "Entfernt: $2"
+        ;;
+    list)
+        for f in /usr/share/applications/kiesel-webapp-*.desktop "$USER_DIR"/kiesel-webapp-*.desktop; do
+            [[ -f $f ]] || continue
+            grep -q '^Hidden=true' "$f" && continue
+            printf '%-16s %s\n' "$(sed -n 's/^Name=//p' "$f" | head -n1)" "$(sed -n 's/^Exec=chromium --app=//p' "$f")"
+        done
+        ;;
+    sync)
+        [[ $# -eq 3 ]] || { echo "Aufruf: kiesel-webapp sync webapps.txt ZIELORDNER" >&2; exit 1; }
+        while IFS='|' read -r id name url icon; do
+            id=$(xargs <<<"$id")
+            [[ -z $id || $id == \#* ]] && continue
+            write_entry "$3/kiesel-webapp-$id.desktop" "$(xargs <<<"$name")" "$(xargs <<<"$url")" "$(xargs <<<"$icon")"
+            echo "  Web-App: $id"
+        done < "$2"
+        ;;
+    *)
+        sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+        exit 1
+        ;;
+esac

@@ -1,0 +1,23 @@
+# Dateien, die kiesel-install vom Live-System ins installierte System kopiert.
+# Platzhalter (*) sind erlaubt; fehlende Einträge werden übersprungen.
+/usr/local/bin/kiesel-webapp
+/usr/share/kiesel-web
+/usr/share/plasma/look-and-feel/org.kiesel.web.desktop
+/usr/share/applications/kiesel-webapp-*.desktop
+/usr/share/wallpapers/kiesel-*
+/usr/share/icons/hicolor/scalable/apps/kiesel-*.svg
+/etc/xdg/kdeglobals
+/etc/xdg/plasmarc
+/etc/xdg/ksplashrc
+/etc/xdg/kwinrc
+/etc/xdg/kxkbrc
+/etc/xdg/kcminputrc
+/etc/xdg/mimeapps.list
+/etc/sddm.conf.d/10-kiesel.conf
+/etc/chromium
+/etc/skel/.config/chromium-flags.conf
+/etc/systemd/zram-generator.conf
+/etc/X11/xorg.conf.d/00-keyboard.conf
+/etc/locale.gen
+/etc/locale.conf
+/etc/vconsole.conf

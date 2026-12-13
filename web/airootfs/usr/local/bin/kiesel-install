@@ -1,0 +1,175 @@
+#!/usr/bin/env bash
+# kiesel-install – installiert Kiesel OS Web aus dem Live-System auf eine Festplatte.
+#   UEFI + GPT, 1 GiB EFI-Partition, ext4-Root, systemd-boot, KDE Plasma/SDDM.
+#   ACHTUNG: Die gewählte Festplatte wird vollständig gelöscht.
+set -Eeuo pipefail
+
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+TARGET=/mnt/kiesel
+PKGLIST=/usr/share/kiesel-web/packages.txt
+FILELIST=/usr/share/kiesel-web/install-files.txt
+
+bold=$'\e[1m'; red=$'\e[31m'; green=$'\e[32m'; reset=$'\e[0m'
+die()  { echo "${red}Fehler:${reset} $*" >&2; exit 1; }
+info() { echo "${bold}==> $*${reset}"; }
+trap 'echo "${red}Abbruch in Zeile $LINENO.${reset} Installation abgebrochen."; read -rp "Enter zum Schließen…" _' ERR
+
+ask() {  # ask "Frage" "Standard"
+    local ans
+    read -rp "$1${2:+ [$2]}: " ans
+    printf '%s' "${ans:-${2:-}}"
+}
+
+clear
+cat <<BANNER
+${bold}Kiesel OS Web – Installation${reset}
+
+Dieses Programm installiert Kiesel OS Web auf eine interne Festplatte.
+Die gewählte Festplatte wird ${red}${bold}komplett gelöscht${reset} (auch Windows, falls vorhanden).
+Abbrechen jederzeit mit Strg+C.
+
+BANNER
+
+[[ -d /sys/firmware/efi ]] || die "Das System wurde nicht im UEFI-Modus gestartet."
+for f in "$PKGLIST" "$FILELIST"; do [[ -f $f ]] || die "$f fehlt."; done
+
+info "Prüfe Internetverbindung…"
+if ! curl -fsI --max-time 8 https://archlinux.org >/dev/null; then
+    die "Keine Internetverbindung. Bitte unten rechts WLAN verbinden und neu starten."
+fi
+
+# Live-Medium ermitteln, damit es nicht zur Auswahl steht
+live_disk=""
+if src=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null); then
+    live_disk=/dev/$(lsblk -no PKNAME "$src" | head -n1)
+fi
+
+echo
+info "Verfügbare Festplatten:"
+lsblk -dpno NAME,SIZE,MODEL,TYPE | awk -v live="$live_disk" '$NF=="disk" && $1!=live && $1 !~ /zram|loop/ {print "   " $0}'
+echo
+DISK=$(ask "Ziel-Festplatte (z. B. /dev/nvme0n1 oder /dev/sda)")
+[[ -b $DISK && $(lsblk -dno TYPE "$DISK") == disk ]] || die "$DISK ist keine Festplatte."
+[[ $DISK != "$live_disk" ]] || die "$DISK ist der USB-Stick, von dem gerade gestartet wurde."
+
+HOSTNAME_NEW=$(ask "Name des Rechners" "kiesel")
+[[ $HOSTNAME_NEW =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] || die "Ungültiger Rechnername."
+FULLNAME=$(ask "Dein vollständiger Name" "")
+USERNAME=$(ask "Benutzername (klein, ohne Leerzeichen)" "")
+[[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "Ungültiger Benutzername."
+while :; do
+    read -rsp "Passwort für $USERNAME: " PASS1; echo
+    read -rsp "Passwort wiederholen: " PASS2; echo
+    [[ -n $PASS1 && $PASS1 == "$PASS2" ]] && break
+    echo "Passwörter leer oder verschieden, bitte nochmal."
+done
+TZ_NEW=$(ask "Zeitzone" "Europe/Berlin")
+[[ -f /usr/share/zoneinfo/$TZ_NEW ]] || die "Unbekannte Zeitzone: $TZ_NEW"
+
+echo
+echo "${red}${bold}ALLE DATEN AUF $DISK WERDEN UNWIDERRUFLICH GELÖSCHT:${reset}"
+lsblk -po NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS "$DISK" | sed 's/^/   /'
+echo
+CONFIRM=$(ask "Zum Bestätigen den Gerätenamen ($DISK) erneut eintippen")
+[[ $CONFIRM == "$DISK" ]] || die "Bestätigung stimmt nicht – nichts wurde verändert."
+
+# ---------------------------------------------------------------- Partitionen
+info "Partitioniere $DISK…"
+umount -R "$TARGET" 2>/dev/null || true
+for part in $(lsblk -lnpo NAME "$DISK" | tail -n +2); do umount "$part" 2>/dev/null || true; done
+wipefs -af "$DISK"
+sgdisk --zap-all "$DISK"
+sgdisk -n1:0:+1G -t1:ef00 -c1:EFI \
+       -n2:0:0   -t2:8304 -c2:kiesel-root "$DISK"
+partprobe "$DISK" || true
+udevadm settle
+
+if [[ $DISK =~ [0-9]$ ]]; then P="${DISK}p"; else P="$DISK"; fi
+ESP="${P}1"; ROOT="${P}2"
+for _ in {1..10}; do [[ -b $ROOT ]] && break; sleep 1; done
+[[ -b $ESP && -b $ROOT ]] || die "Partitionen $ESP / $ROOT nicht gefunden."
+
+mkfs.fat -F32 -n EFI "$ESP"
+mkfs.ext4 -F -L kiesel-root "$ROOT"
+mkdir -p "$TARGET"
+mount "$ROOT" "$TARGET"
+mount --mkdir -o fmask=0077,dmask=0077 "$ESP" "$TARGET/boot"
+
+# ---------------------------------------------------------------- Pakete
+info "Installiere Pakete (das dauert eine Weile)…"
+mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
+pacstrap -K "$TARGET" "${PKGS[@]}"
+
+info "Kopiere Kiesel-Look und Einstellungen…"
+shopt -s nullglob
+while read -r entry; do
+    [[ -z $entry || $entry == \#* ]] && continue
+    for f in $entry; do
+        [[ -e $f ]] && cp -a --parents "$f" "$TARGET/"
+    done
+done < "$FILELIST"
+shopt -u nullglob
+
+genfstab -U "$TARGET" >> "$TARGET/etc/fstab"
+
+# ---------------------------------------------------------------- System
+info "Richte System ein…"
+ROOT_UUID=$(blkid -s UUID -o value "$ROOT")
+
+arch-chroot "$TARGET" /bin/bash -e -s -- "$HOSTNAME_NEW" "$USERNAME" "$FULLNAME" "$TZ_NEW" "$ROOT_UUID" <<'CHROOT'
+HOSTNAME_NEW=$1; USERNAME=$2; FULLNAME=$3; TZ_NEW=$4; ROOT_UUID=$5
+
+ln -sf "/usr/share/zoneinfo/$TZ_NEW" /etc/localtime
+hwclock --systohc || true
+locale-gen
+echo "$HOSTNAME_NEW" > /etc/hostname
+cat > /etc/hosts <<HOSTS
+127.0.0.1   localhost
+::1         localhost
+127.0.1.1   $HOSTNAME_NEW.localdomain $HOSTNAME_NEW
+HOSTS
+
+useradd -m -G wheel -s /bin/bash -c "$FULLNAME" "$USERNAME"
+install -Dm440 /dev/stdin /etc/sudoers.d/10-wheel <<<'%wheel ALL=(ALL:ALL) ALL'
+passwd -l root >/dev/null
+
+systemctl enable sddm.service NetworkManager.service bluetooth.service \
+    power-profiles-daemon.service fstrim.timer systemd-timesyncd.service \
+    systemd-boot-update.service
+
+bootctl install
+cat > /boot/loader/loader.conf <<LOADER
+default kiesel.conf
+timeout 3
+console-mode max
+editor no
+LOADER
+cat > /boot/loader/entries/kiesel.conf <<ENTRY
+title   Kiesel OS Web
+linux   /vmlinuz-linux
+initrd  /amd-ucode.img
+initrd  /initramfs-linux.img
+options root=UUID=$ROOT_UUID rw quiet loglevel=3
+ENTRY
+if [[ -f /boot/initramfs-linux-fallback.img ]]; then
+    cat > /boot/loader/entries/kiesel-fallback.conf <<ENTRY
+title   Kiesel OS Web (Fallback)
+linux   /vmlinuz-linux
+initrd  /amd-ucode.img
+initrd  /initramfs-linux-fallback.img
+options root=UUID=$ROOT_UUID rw
+ENTRY
+fi
+CHROOT
+
+printf '%s:%s\n' "$USERNAME" "$PASS1" | arch-chroot "$TARGET" chpasswd
+unset PASS1 PASS2
+
+sync
+umount -R "$TARGET"
+trap - ERR
+echo
+echo "${green}${bold}Fertig!${reset} Kiesel OS Web ist installiert."
+echo "USB-Stick abziehen und neu starten (Befehl: reboot)."
+read -rp "Enter zum Schließen…" _

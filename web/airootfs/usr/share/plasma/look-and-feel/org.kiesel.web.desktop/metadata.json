@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/LookAndFeel",
+    "KPlugin": {
+        "Authors": [ { "Name": "Kiesel OS" } ],
+        "Category": "",
+        "Description": "Shelf unten, Launcher links, Status rechts – browserzentriert",
+        "Id": "org.kiesel.web.desktop",
+        "License": "GPLv2+",
+        "Name": "Kiesel Web",
+        "Version": "1.0",
+        "Website": "https://github.com/timgman/kiesel-os"
+    },
+    "X-Plasma-APIVersion": "2"
+}

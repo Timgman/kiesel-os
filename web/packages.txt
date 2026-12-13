@@ -1,0 +1,92 @@
+# Kiesel OS Web – Pakete für Live-System UND installiertes System
+# (eine Zeile pro Paket, alles aus den offiziellen Arch-Repos core/extra)
+# Eigene Programme dazu? Einfach eine Zeile ergänzen und das ISO neu bauen.
+
+# --- Basis ---
+base
+linux
+linux-firmware
+amd-ucode
+sof-firmware
+mkinitcpio
+e2fsprogs
+dosfstools
+sudo
+zram-generator
+man-db
+nano
+git
+wget
+bash-completion
+fwupd
+xdg-user-dirs
+
+# --- Grafik: AMD Ryzen 3 3200U / Radeon Vega 3 (amdgpu) ---
+mesa
+vulkan-radeon
+libva-utils
+mesa-utils
+
+# --- Netzwerk, Bluetooth, Audio, Energie ---
+networkmanager
+wpa_supplicant
+bluez
+bluez-utils
+pipewire
+pipewire-pulse
+pipewire-alsa
+pipewire-jack
+wireplumber
+power-profiles-daemon
+
+# --- Oberfläche: KDE Plasma 6 im Shelf-Layout ---
+sddm
+sddm-kcm
+xorg-server
+plasma-desktop
+plasma-workspace
+kwin
+kscreen
+powerdevil
+plasma-nm
+plasma-pa
+bluedevil
+kdeplasma-addons
+kde-gtk-config
+breeze
+breeze-gtk
+xdg-desktop-portal-kde
+systemsettings
+kinfocenter
+kmenuedit
+plasma-systemmonitor
+kwallet-pam
+kwalletmanager
+
+# --- Browser (Mittelpunkt des Systems) ---
+chromium
+
+# --- Kleine Apps (Dateien, Terminal, Bilder, PDF, Screenshots …) ---
+dolphin
+konsole
+kio-extras
+ffmpegthumbs
+ark
+gwenview
+okular
+kcalc
+kate
+spectacle
+discover
+flatpak
+
+# --- Schriften & Symbole (offene Lizenzen) ---
+ttf-roboto
+ttf-roboto-mono
+noto-fonts
+noto-fonts-emoji
+papirus-icon-theme
+
+# --- Multimedia ---
+ffmpeg
+gst-plugins-good
