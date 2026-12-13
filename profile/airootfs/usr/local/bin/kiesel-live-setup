@@ -13,6 +13,15 @@ if ! id live >/dev/null 2>&1; then
 fi
 install -Dm440 /dev/stdin /etc/sudoers.d/10-live <<<'live ALL=(ALL:ALL) NOPASSWD: ALL'
 
+# Automatische Anmeldung. Die Datei gehört dem gdm-Paket und muss deshalb
+# hier zur Laufzeit geschrieben werden (im Overlay würde sie zu .pacnew).
+cat > /etc/gdm/custom.conf <<'GDM'
+# Nur im Live-System: automatische Anmeldung als Benutzer "live".
+[daemon]
+AutomaticLoginEnable=True
+AutomaticLogin=live
+GDM
+
 # Im Live-System den Installer ins Dock legen
 cat > /usr/share/glib-2.0/schemas/91_kiesel-live.gschema.override <<'OVR'
 [org.gnome.shell]
