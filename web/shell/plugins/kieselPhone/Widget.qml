@@ -66,7 +66,7 @@ DesktopPluginComponent {
 
     Item {
         id: ringBox
-        readonly property real d: root.wide ? Math.min(root.height - 36, root.width * 0.38) : Math.min(root.width - 36, root.height - 120)
+        readonly property real d: root.wide ? Math.min(root.height - 36, root.width * 0.3) : Math.min(root.width - 36, root.height - 120)
         width: d
         height: d
         x: root.wide ? 18 : (root.width - d) / 2
@@ -141,7 +141,7 @@ DesktopPluginComponent {
             KieselPillButton {
                 height: 40
                 icon: root.paired ? "settings" : "link"
-                label: root.paired ? "" : "Einrichten"
+                label: root.paired || info.width < 190 ? "" : "Einrichten"
                 color: root.paired ? surf.chip : surf.accent
                 fg: root.paired ? surf.fg : surf.onAccent
                 onClicked: Quickshell.execDetached(["kiesel-handy", "einrichten"])

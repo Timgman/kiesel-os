@@ -3,6 +3,7 @@
 //   dms ipc call kiesel-welcome design   direkt bei den Design-Vorlagen öffnen
 //   dms ipc call kiesel-welcome preset pixel|chromeos|kompakt|verspielt
 import QtQuick
+import QtQuick.Effects
 import Qt.labs.folderlistmodel
 import Quickshell
 import Quickshell.Io
@@ -355,6 +356,11 @@ PluginComponent {
                                 source: "file:///usr/share/icons/hicolor/scalable/apps/kiesel-logo.svg"
                                 sourceSize: Qt.size(168, 168)
                                 fillMode: Image.PreserveAspectFit
+                                layer.enabled: true
+                                layer.effect: MultiEffect {
+                                    colorization: 1
+                                    colorizationColor: Theme.onPrimaryContainer
+                                }
                             }
                         }
                         Headline {
