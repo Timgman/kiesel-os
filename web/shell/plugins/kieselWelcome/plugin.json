@@ -1,0 +1,18 @@
+{
+    "id": "kieselWelcome",
+    "name": "Willkommen",
+    "description": "Einrichtung beim ersten Start: Hell/Dunkel, Hintergrund, Design-Vorlage, Verbindungen und eine kurze Tour",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "daemon",
+    "capabilities": [
+        "daemon"
+    ],
+    "component": "./Welcome.qml",
+    "icon": "waving_hand",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

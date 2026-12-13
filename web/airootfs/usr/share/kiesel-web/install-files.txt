@@ -1,0 +1,30 @@
+# Dateien, die kiesel-install vom Live-System ins installierte System kopiert.
+# Platzhalter (*) sind erlaubt; fehlende Einträge werden übersprungen.
+/usr/local/bin/kiesel-webapp
+/usr/local/bin/kiesel-icons
+/usr/local/bin/kiesel-apps
+/usr/local/bin/kiesel-hilfe
+/usr/local/bin/kiesel-session-start
+/usr/local/bin/kiesel-greetd-config
+/usr/local/bin/kiesel-zuruecksetzen
+/usr/local/bin/kiesel-handy
+/usr/local/bin/kiesel-greeter-theme
+/usr/share/kiesel-web
+/usr/share/applications/kiesel-webapp-*.desktop
+/usr/share/applications/kiesel-help.desktop
+/usr/share/applications/kiesel-apps.desktop
+/usr/share/applications/kiesel-zuruecksetzen.desktop
+/usr/share/applications/kiesel-willkommen.desktop
+/usr/share/backgrounds/kiesel
+/usr/share/icons/Kiesel
+/usr/share/icons/hicolor/scalable/apps/kiesel-*.svg
+/etc/xdg/quickshell/dms-plugins
+/etc/xdg/mimeapps.list
+/etc/chromium
+/etc/skel/.config
+/etc/skel/.local
+/etc/systemd/user/kiesel-*
+/etc/systemd/zram-generator.conf
+/etc/locale.gen
+/etc/locale.conf
+/etc/vconsole.conf

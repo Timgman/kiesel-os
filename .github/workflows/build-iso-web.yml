@@ -1,0 +1,41 @@
+# Baut das ISO von Kiesel OS Web (ChromeOS-artige Variante) auf GitHub.
+# Start: Reiter "Actions" → "ISO bauen (Web)" → "Run workflow".
+# Läuft nur auf Knopfdruck, damit nicht jede Änderung ein ISO baut.
+name: ISO bauen (Web)
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: iso-web-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Platz auf dem Runner schaffen
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo docker image prune --all --force
+          df -h /
+
+      - name: ISO bauen
+        run: sudo ENGINE=docker bash ./web/build-docker.sh
+
+      - name: Prüfsumme
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" web/out
+          cd web/out && sha256sum *.iso | tee SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kieselos-web-iso
+          path: |
+            web/out/*.iso
+            web/out/SHA256SUMS
+          compression-level: 0
+          retention-days: 7

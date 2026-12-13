@@ -1,0 +1,279 @@
+#!/usr/bin/env bash
+# kiesel-install – installiert Kiesel OS Web aus dem Live-System auf eine Festplatte.
+#   UEFI + GPT, 1 GiB EFI-Partition, Btrfs-Root mit Sicherungspunkten (Snapper),
+#   GRUB (alte Stände direkt im Startmenü), Hyprland + Kiesel-Shell, greetd.
+#   ACHTUNG: Die gewählte Festplatte wird vollständig gelöscht.
+#
+#   Ohne Rückfragen (für Tests): KIESEL_AUTO=1 DISK=… KIESEL_HOST=… KIESEL_USER=…
+#   KIESEL_PASS=… [KIESEL_NAME=…] [KIESEL_TZ=…] kiesel-install
+set -Eeuo pipefail
+
+[[ $EUID -eq 0 ]] || exec sudo "$0" "$@"
+
+TARGET=/mnt/kiesel
+PKGLIST=/usr/share/kiesel-web/packages.txt
+FILELIST=/usr/share/kiesel-web/install-files.txt
+
+bold=$'\e[1m'; red=$'\e[31m'; green=$'\e[32m'; reset=$'\e[0m'
+die()  { echo "${red}Fehler:${reset} $*" >&2; exit 1; }
+info() { echo "${bold}==> $*${reset}"; }
+trap 'echo "${red}Abbruch in Zeile $LINENO.${reset} Installation abgebrochen."; read -rp "Enter zum Schließen…" _' ERR
+
+AUTO=${KIESEL_AUTO:-0}
+if [[ $AUTO == 1 ]]; then trap 'echo "Abbruch in Zeile $LINENO."' ERR; fi
+
+ask() {  # ask "Frage" "Standard"
+    local ans
+    read -rp "$1${2:+ [$2]}: " ans
+    printf '%s' "${ans:-${2:-}}"
+}
+
+[[ $AUTO == 1 ]] || clear
+cat <<BANNER
+${bold}Kiesel OS Web – Installation${reset}
+
+Dieses Programm installiert Kiesel OS Web auf eine interne Festplatte.
+Die gewählte Festplatte wird ${red}${bold}komplett gelöscht${reset} (auch Windows, falls vorhanden).
+Abbrechen jederzeit mit Strg+C.
+
+BANNER
+
+[[ -d /sys/firmware/efi || $AUTO == 1 ]] || die "Das System wurde nicht im UEFI-Modus gestartet."
+for f in "$PKGLIST" "$FILELIST"; do [[ -f $f ]] || die "$f fehlt."; done
+
+info "Prüfe Internetverbindung…"
+if ! curl -fsI --max-time 8 https://archlinux.org >/dev/null; then
+    die "Keine Internetverbindung. Bitte unten rechts in den Schnelleinstellungen WLAN verbinden und neu starten."
+fi
+
+# Live-Medium ermitteln, damit es nicht zur Auswahl steht
+live_disk=""
+if src=$(findmnt -no SOURCE /run/archiso/bootmnt 2>/dev/null); then
+    live_disk=/dev/$(lsblk -no PKNAME "$src" | head -n1)
+fi
+
+if [[ $AUTO == 1 ]]; then
+    DISK=${DISK:?DISK fehlt}; HOSTNAME_NEW=${KIESEL_HOST:-kiesel}; FULLNAME=${KIESEL_NAME:-}
+    USERNAME=${KIESEL_USER:?KIESEL_USER fehlt}; PASS1=${KIESEL_PASS:?KIESEL_PASS fehlt}
+    TZ_NEW=${KIESEL_TZ:-Europe/Berlin}
+    [[ -b $DISK ]] || die "$DISK ist kein Blockgerät."
+else
+echo
+info "Verfügbare Festplatten:"
+lsblk -dpno NAME,SIZE,MODEL,TYPE | awk -v live="$live_disk" '$NF=="disk" && $1!=live && $1 !~ /zram|loop/ {print "   " $0}'
+echo
+DISK=$(ask "Ziel-Festplatte (z. B. /dev/nvme0n1 oder /dev/sda)")
+[[ -b $DISK && $(lsblk -dno TYPE "$DISK") == disk ]] || die "$DISK ist keine Festplatte."
+[[ $DISK != "$live_disk" ]] || die "$DISK ist der USB-Stick, von dem gerade gestartet wurde."
+
+HOSTNAME_NEW=$(ask "Name des Rechners" "kiesel")
+[[ $HOSTNAME_NEW =~ ^[a-zA-Z0-9][a-zA-Z0-9-]{0,62}$ ]] || die "Ungültiger Rechnername."
+FULLNAME=$(ask "Dein vollständiger Name" "")
+USERNAME=$(ask "Benutzername (klein, ohne Leerzeichen)" "")
+[[ $USERNAME =~ ^[a-z_][a-z0-9_-]{0,31}$ ]] || die "Ungültiger Benutzername."
+while :; do
+    read -rsp "Passwort für $USERNAME: " PASS1; echo
+    read -rsp "Passwort wiederholen: " PASS2; echo
+    [[ -n $PASS1 && $PASS1 == "$PASS2" ]] && break
+    echo "Passwörter leer oder verschieden, bitte nochmal."
+done
+TZ_NEW=$(ask "Zeitzone" "Europe/Berlin")
+[[ -f /usr/share/zoneinfo/$TZ_NEW ]] || die "Unbekannte Zeitzone: $TZ_NEW"
+
+echo
+echo "${red}${bold}ALLE DATEN AUF $DISK WERDEN UNWIDERRUFLICH GELÖSCHT:${reset}"
+lsblk -po NAME,SIZE,FSTYPE,LABEL,MOUNTPOINTS "$DISK" | sed 's/^/   /'
+echo
+CONFIRM=$(ask "Zum Bestätigen den Gerätenamen ($DISK) erneut eintippen")
+[[ $CONFIRM == "$DISK" ]] || die "Bestätigung stimmt nicht – nichts wurde verändert."
+fi
+
+# ---------------------------------------------------------------- Partitionen
+info "Partitioniere $DISK…"
+umount -R "$TARGET" 2>/dev/null || true
+for part in $(lsblk -lnpo NAME "$DISK" | tail -n +2); do umount "$part" 2>/dev/null || true; done
+wipefs -af "$DISK"
+sgdisk --zap-all "$DISK"
+sgdisk -n1:0:+1G -t1:ef00 -c1:EFI \
+       -n2:0:0   -t2:8304 -c2:kiesel-root "$DISK"
+partprobe "$DISK" || true
+udevadm settle || true
+
+if [[ $DISK =~ [0-9]$ ]]; then P="${DISK}p"; else P="$DISK"; fi
+ESP="${P}1"; ROOT="${P}2"
+for _ in {1..10}; do [[ -b $ROOT ]] && break; sleep 1; done
+[[ -b $ESP && -b $ROOT ]] || die "Partitionen $ESP / $ROOT nicht gefunden."
+
+mkfs.fat -F32 -n EFI "$ESP"
+mkfs.btrfs -f -L kiesel-root "$ROOT"
+
+# Btrfs-Unterbereiche: @ (System, bekommt Sicherungspunkte), @home (deine Dateien –
+# beim Zurücksetzen bleiben sie unangetastet), dazu Logs, Paket-Cache, Flatpaks und
+# die Sicherungspunkte selbst.
+SUBVOLS=(@ @home @log @pkg @flatpak @snapshots)
+mkdir -p "$TARGET"
+mount "$ROOT" "$TARGET"
+for sv in "${SUBVOLS[@]}"; do btrfs subvolume create "$TARGET/$sv" >/dev/null; done
+umount "$TARGET"
+BTRFS_OPTS=noatime,compress=zstd:1
+mount -o "$BTRFS_OPTS,subvol=@" "$ROOT" "$TARGET"
+mount --mkdir -o "$BTRFS_OPTS,subvol=@home"      "$ROOT" "$TARGET/home"
+mount --mkdir -o "$BTRFS_OPTS,subvol=@log"       "$ROOT" "$TARGET/var/log"
+mount --mkdir -o "$BTRFS_OPTS,subvol=@pkg"       "$ROOT" "$TARGET/var/cache/pacman/pkg"
+mount --mkdir -o "$BTRFS_OPTS,subvol=@flatpak"   "$ROOT" "$TARGET/var/lib/flatpak"
+mount --mkdir -o "$BTRFS_OPTS,subvol=@snapshots" "$ROOT" "$TARGET/.snapshots"
+mount --mkdir -o fmask=0077,dmask=0077 "$ESP" "$TARGET/efi"
+
+# ---------------------------------------------------------------- Pakete
+info "Installiere Pakete (das dauert eine Weile)…"
+mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
+pacstrap -K "$TARGET" "${PKGS[@]}"
+# Sicherheitsnetz: ohne pacman.conf im neuen System klappen weder AUR-Pakete noch Updates
+if [[ ! -f $TARGET/etc/pacman.conf ]]; then
+    echo "Hinweis: $TARGET/etc/pacman.conf fehlt, übernehme die des Live-Systems."
+    ls -la "$TARGET/etc/" | grep -i pacman || true
+    install -Dm644 /etc/pacman.conf "$TARGET/etc/pacman.conf"
+fi
+
+# Pakete aus dem AUR (paru, Anmeldebildschirm) wurden beim ISO-Bau gebaut und liegen bei
+AUR_PKGS=(/usr/share/kiesel-web/aur/*.pkg.tar.zst)
+if [[ -e ${AUR_PKGS[0]} ]]; then
+    info "Installiere mitgelieferte AUR-Pakete…"
+    mkdir -p "$TARGET/var/tmp/kiesel-aur"
+    cp "${AUR_PKGS[@]}" "$TARGET/var/tmp/kiesel-aur/"
+    if ! arch-chroot "$TARGET" bash -c 'pacman -U --noconfirm --needed /var/tmp/kiesel-aur/*.pkg.tar.zst'; then
+        ls -la "$TARGET/etc/pacman.conf" || true
+        arch-chroot "$TARGET" ls -la /etc/pacman.conf || true
+        echo "Hinweis: AUR-Pakete konnten nicht installiert werden – später mit paru nachholen."
+    fi
+    rm -rf "$TARGET/var/tmp/kiesel-aur"
+fi
+
+info "Kopiere Kiesel-Look und Einstellungen…"
+shopt -s nullglob
+while read -r entry; do
+    [[ -z $entry || $entry == \#* ]] && continue
+    for f in $entry; do
+        [[ -e $f ]] && cp -a --parents "$f" "$TARGET/"
+    done
+done < "$FILELIST"
+shopt -u nullglob
+
+# fstab: Partitionen über ihre UUID, Btrfs-Bereiche nur über den Namen (nicht die ID,
+# damit ein zurückgesetzter Stand passt). Swap-Einträge des Live-Systems weglassen
+# (Kiesel nutzt zram).
+genfstab -U "$TARGET" | awk '$3 != "swap"' \
+    | sed -E 's/(,)?subvolid=[0-9]+(,)?/\1\2/; s/,,/,/' > /tmp/kiesel-fstab
+ESP_UUID=$(blkid -s UUID -o value "$ESP"); ROOT_UUID=$(blkid -s UUID -o value "$ROOT")
+sed -i -E "s#^$ESP[[:space:]]#UUID=$ESP_UUID\t#; s#^$ROOT[[:space:]]#UUID=$ROOT_UUID\t#" /tmp/kiesel-fstab
+cat /tmp/kiesel-fstab >> "$TARGET/etc/fstab"
+grep -E '^/dev/' "$TARGET/etc/fstab" && die "fstab enthält Gerätenamen statt UUIDs."
+
+# Snapper: Sicherungspunkte für das System (@ → /.snapshots = @snapshots)
+info "Richte Sicherungspunkte ein…"
+umount "$TARGET/.snapshots"
+rmdir "$TARGET/.snapshots"
+arch-chroot "$TARGET" snapper --no-dbus -c root create-config /
+btrfs subvolume delete "$TARGET/.snapshots" >/dev/null
+mkdir "$TARGET/.snapshots"
+mount -o "$BTRFS_OPTS,subvol=@snapshots" "$ROOT" "$TARGET/.snapshots"
+chmod 750 "$TARGET/.snapshots"
+# Nur wenige, sinnvolle Stände behalten: je Update ein Vorher/Nachher-Paar (snap-pac)
+sed -i -E \
+    -e 's/^ALLOW_GROUPS=.*/ALLOW_GROUPS="wheel"/' \
+    -e 's/^TIMELINE_CREATE=.*/TIMELINE_CREATE="no"/' \
+    -e 's/^NUMBER_LIMIT=.*/NUMBER_LIMIT="12"/' \
+    -e 's/^NUMBER_LIMIT_IMPORTANT=.*/NUMBER_LIMIT_IMPORTANT="6"/' \
+    "$TARGET/etc/snapper/configs/root"
+
+# ---------------------------------------------------------------- System
+info "Richte System ein…"
+ROOT_UUID=$(blkid -s UUID -o value "$ROOT")
+NVRAM=1; [[ -d /sys/firmware/efi/efivars && ${KIESEL_NO_NVRAM:-0} != 1 ]] || NVRAM=0
+
+arch-chroot "$TARGET" /bin/bash -e -s -- "$HOSTNAME_NEW" "$USERNAME" "$FULLNAME" "$TZ_NEW" "$ROOT_UUID" "$NVRAM" "${KIESEL_SKIP_FLATPAK_APPS:-0}" <<'CHROOT'
+HOSTNAME_NEW=$1; USERNAME=$2; FULLNAME=$3; TZ_NEW=$4; ROOT_UUID=$5; NVRAM=$6; SKIP_FP_APPS=$7
+
+ln -sf "/usr/share/zoneinfo/$TZ_NEW" /etc/localtime
+hwclock --systohc || true
+locale-gen
+echo "$HOSTNAME_NEW" > /etc/hostname
+cat > /etc/hosts <<HOSTS
+127.0.0.1   localhost
+::1         localhost
+127.0.1.1   $HOSTNAME_NEW.localdomain $HOSTNAME_NEW
+HOSTS
+
+useradd -m -G wheel,video,input,lp -s /bin/bash -c "$FULLNAME" "$USERNAME"
+getent group greeter >/dev/null && usermod -aG greeter "$USERNAME"
+install -Dm440 /dev/stdin /etc/sudoers.d/10-wheel <<<'%wheel ALL=(ALL:ALL) ALL'
+passwd -l root >/dev/null
+
+systemctl enable greetd.service NetworkManager.service bluetooth.service \
+    power-profiles-daemon.service fstrim.timer systemd-timesyncd.service \
+    cups.socket cups-browsed.service avahi-daemon.service \
+    snapper-cleanup.timer grub-btrfsd.service
+# Drucker im Netzwerk finden (mDNS)
+sed -i 's/^hosts: mymachines /hosts: mymachines mdns_minimal [NOTFOUND=return] /' /etc/nsswitch.conf
+systemctl --global enable kiesel-icons.path || true
+
+# Anmeldebildschirm im Kiesel-Look (greetd + DMS-Greeter)
+kiesel-greetd-config
+if command -v dms-greeter >/dev/null; then
+    kiesel-greeter-theme "$USERNAME" || true
+fi
+# Nur die Kiesel-Sitzung anbieten: die uwsm-Variante von Hyprland braucht ein Paket,
+# das Kiesel nicht nutzt, und würde sonst im Anmeldebildschirm vorausgewählt
+rm -f /usr/share/wayland-sessions/hyprland-uwsm.desktop
+grep -q 'hyprland-uwsm.desktop' /etc/pacman.conf \
+    || sed -i '/^\[options\]/a NoExtract = usr/share/wayland-sessions/hyprland-uwsm.desktop' /etc/pacman.conf
+
+# Flathub für den App-Store Bazaar
+flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo || true
+# Gear Lever: AppImages per Doppelklick installieren (klappt das hier nicht,
+# holt kiesel-session-start es bei der ersten Anmeldung nach)
+[[ $SKIP_FP_APPS == 1 ]] || flatpak install --system -y --noninteractive flathub it.mijorus.gearlever || true
+
+# Bootloader: GRUB. grub-btrfs trägt die Sicherungspunkte als eigenes Startmenü ein,
+# das overlayfs-Hook macht sie (eigentlich schreibgeschützt) startfähig.
+sed -i -E 's/^HOOKS=\((.*)\)/HOOKS=(\1 grub-btrfs-overlayfs)/' /etc/mkinitcpio.conf
+mkinitcpio -P
+sed -i \
+    -e 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=3/' \
+    -e 's/^GRUB_DISTRIBUTOR=.*/GRUB_DISTRIBUTOR="Kiesel OS"/' \
+    -e 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 splash"/' \
+    /etc/default/grub
+grep -q '^GRUB_DISABLE_OS_PROBER' /etc/default/grub || echo 'GRUB_DISABLE_OS_PROBER=true' >> /etc/default/grub
+# Name des Untermenüs mit den Sicherungspunkten
+if [[ -f /etc/default/grub-btrfs/config ]]; then
+    sed -i -E 's|^#?GRUB_BTRFS_SUBMENUNAME=.*|GRUB_BTRFS_SUBMENUNAME="Kiesel OS – frühere Stände (Sicherungspunkte)"|' /etc/default/grub-btrfs/config
+    grep -q '^GRUB_BTRFS_SUBMENUNAME' /etc/default/grub-btrfs/config \
+        || echo 'GRUB_BTRFS_SUBMENUNAME="Kiesel OS – frühere Stände (Sicherungspunkte)"' >> /etc/default/grub-btrfs/config
+fi
+NV=(); [[ $NVRAM == 1 ]] || NV=(--no-nvram)
+grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=KieselOS "${NV[@]}"
+# Zusätzlich am Standard-Pfad, falls das UEFI den Eintrag vergisst
+grub-install --target=x86_64-efi --efi-directory=/efi --removable --no-nvram
+grub-mkconfig -o /boot/grub/grub.cfg
+
+# Erster Sicherungspunkt: frisch installiert
+snapper --no-dbus -c root create -t single -c important -d "Frisch installiert" || true
+grub-mkconfig -o /boot/grub/grub.cfg >/dev/null 2>&1 || true
+CHROOT
+
+printf '%s:%s\n' "$USERNAME" "$PASS1" | arch-chroot "$TARGET" chpasswd
+unset PASS1 PASS2
+
+sync
+if ! umount -R "$TARGET" 2>/dev/null; then
+    # Übrig gebliebene Hintergrundprogramme aus dem neuen System (z. B. gpg-agent) beenden
+    fuser -vm "$TARGET" 2>&1 | tail -n +2 || true
+    fuser -km "$TARGET" 2>/dev/null || true
+    sleep 2
+    umount -R "$TARGET" || umount -R -l "$TARGET"
+fi
+trap - ERR
+echo
+echo "${green}${bold}Fertig!${reset} Kiesel OS Web ist installiert."
+echo "USB-Stick abziehen und neu starten (Befehl: reboot)."
+[[ $AUTO == 1 ]] || read -rp "Enter zum Schließen…" _

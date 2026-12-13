@@ -1,0 +1,8 @@
+[Unit]
+Description=Kiesel OS: Themed Icons erzeugen
+
+[Service]
+Type=oneshot
+# kurz warten, bis die Shell alle Farbwerte geschrieben hat
+ExecStartPre=/usr/bin/sleep 1
+ExecStart=/usr/local/bin/kiesel-icons

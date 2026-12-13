@@ -1,0 +1,131 @@
+# Kiesel OS Web – Pakete für Live-System UND installiertes System
+# (eine Zeile pro Paket, alles aus den offiziellen Arch-Repos core/extra)
+# Eigene Programme dazu? Einfach eine Zeile ergänzen und das ISO neu bauen.
+# Programme aus dem AUR stehen in aur.txt.
+
+# --- Basis ---
+base
+linux
+linux-firmware
+amd-ucode
+intel-ucode
+sof-firmware
+mkinitcpio
+e2fsprogs
+dosfstools
+btrfs-progs
+grub
+efibootmgr
+sudo
+zram-generator
+man-db
+nano
+git
+wget
+bash-completion
+fwupd
+xdg-user-dirs
+xdg-utils
+base-devel
+
+# --- Sicherungspunkte und Updates (Btrfs + Snapper, Neustart in alten Stand über GRUB) ---
+snapper
+snap-pac
+grub-btrfs
+inotify-tools
+pacman-contrib
+
+# --- Grafik: AMD Ryzen 3 3200U / Radeon Vega 3 (amdgpu) ---
+mesa
+vulkan-radeon
+libva-utils
+mesa-utils
+
+# --- Netzwerk, Bluetooth, Audio, Energie ---
+networkmanager
+wpa_supplicant
+bluez
+bluez-utils
+pipewire
+pipewire-pulse
+pipewire-alsa
+pipewire-jack
+wireplumber
+power-profiles-daemon
+upower
+brightnessctl
+
+# --- Drucker (auch WLAN-Drucker ohne Treiber) ---
+cups
+cups-browsed
+ghostscript
+gutenprint
+ipp-usb
+system-config-printer
+avahi
+nss-mdns
+
+# --- Handy verbinden ---
+kdeconnect
+
+# --- Oberfläche: Hyprland + Kiesel-Shell (Dux/DMS, Material You) ---
+hyprland
+xdg-desktop-portal-hyprland
+xdg-desktop-portal-gtk
+dux-shell
+quickshell
+matugen
+dux-gop
+qt6-multimedia
+qt6-wayland
+qt5-wayland
+qt6ct
+cava
+wtype
+wl-clipboard
+cliphist
+accountsservice
+polkit
+gnome-keyring
+greetd
+greetd-agreety
+adw-gtk-theme
+khal
+jq
+zenity
+libnotify
+
+# --- Browser (Mittelpunkt des Systems) ---
+chromium
+
+# --- Apps (schlicht, im Material-/Adwaita-Stil) ---
+nautilus
+gnome-console
+gnome-text-editor
+gnome-calculator
+gnome-disk-utility
+loupe
+papers
+file-roller
+snapshot
+showtime
+decibels
+baobab
+
+# --- Apps installieren: Bazaar (Flathub) + Flatpak ---
+bazaar
+flatpak
+fuse2
+
+# --- Schriften & Symbole (offene Lizenzen) ---
+ttf-roboto
+ttf-roboto-mono
+ttf-fira-code
+noto-fonts
+noto-fonts-emoji
+papirus-icon-theme
+
+# --- Multimedia ---
+ffmpeg
+gst-plugins-good
+gst-plugin-pipewire

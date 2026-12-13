@@ -1,0 +1,19 @@
+{
+    "id": "kieselMedia",
+    "name": "Medien",
+    "description": "Musik und Videos steuern",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "music_note",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

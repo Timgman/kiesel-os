@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# kiesel-greetd-config [AUTOLOGIN-BENUTZER] – schreibt /etc/greetd/config.toml.
+# Mit Benutzer: automatische Anmeldung (Live-System). Ohne: Anmeldebildschirm.
+set -eu
+user=${1:-}
+if command -v dms-greeter >/dev/null; then
+    greeter='dms-greeter --command hyprland'
+else
+    # Rückfall ohne grafischen Anmeldebildschirm: Textanmeldung, danach startet Hyprland
+    greeter="agreety --cmd start-hyprland"
+fi
+{
+    echo '# Kiesel OS – Anmeldung (erzeugt von kiesel-greetd-config)'
+    echo '[terminal]'
+    echo 'vt = 1'
+    echo
+    echo '[default_session]'
+    echo "command = \"$greeter\""
+    echo 'user = "greeter"'
+    if [[ -n $user ]]; then
+        echo
+        echo '[initial_session]'
+        echo 'command = "start-hyprland"'
+        echo "user = \"$user\""
+    fi
+} > /etc/greetd/config.toml

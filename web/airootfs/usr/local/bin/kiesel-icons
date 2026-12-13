@@ -1,0 +1,191 @@
+#!/usr/bin/env bash
+# kiesel-icons – Themed Icons wie auf Pixel-Handys: einfarbige Symbole auf gerundeten
+# Kacheln, eingefärbt mit den Material-You-Farben der Kiesel-Shell (aus dem Hintergrundbild).
+#
+#   kiesel-icons            Symbole neu erzeugen (passiert automatisch beim Anmelden
+#                           und wenn sich Akzentfarbe oder Hell/Dunkel ändern)
+#   kiesel-icons --force    neu erzeugen, auch wenn sich nichts geändert hat
+#   kiesel-icons --off      Themed Icons aus (normale bunte Papirus-Symbole)
+#   kiesel-icons --on       Themed Icons wieder an
+#   kiesel-icons --build DIR KACHEL SYMBOL   (ISO-Bau) Standard-Design nach DIR schreiben
+#
+# Anpassen (ohne Root-Rechte):
+#   ~/.config/kiesel/icons.conf          Stil und Farben, siehe Beispiel unten
+#   ~/.config/kiesel/icons/apps.txt      eigene Zuordnung "Icon-Name  Symbol"
+#   ~/.config/kiesel/icons/glyphs/*.svg  eigene Symbole (einfarbige SVGs)
+#
+# Beispiel icons.conf:
+#   style=auto          # auto = wie Hell/Dunkel der Shell, dark = dunkle Kachel, light = helle Kachel
+#   tile=#1f2a3a        # feste Kachelfarbe statt aus dem Hintergrundbild (optional)
+#   glyph=#bcd3f5       # feste Symbolfarbe (optional)
+#   radius=18           # Rundung der Kacheln: 0 = eckig, 18 = Squircle, 30 = Kreis
+set -euo pipefail
+
+SYS=/usr/share/kiesel-web/themed-icons
+CFG=${XDG_CONFIG_HOME:-$HOME/.config}/kiesel
+DATA=${XDG_DATA_HOME:-$HOME/.local/share}
+STATE=${XDG_STATE_HOME:-$HOME/.local/state}/kiesel-icons.key
+THEME=Kiesel
+
+say() { [[ -t 1 ]] && echo "$*" || true; }
+
+# ---------------------------------------------------------------- Farben
+# hsl H(0-360) S(0-1) L(0-1) → #rrggbb
+hsl() {
+    awk -v h="$1" -v s="$2" -v l="$3" 'function f(n,  k,a,m){k=(n+h/30)%12; a=s*(l<1-l?l:1-l);
+        m=k-3; if(9-k<m)m=9-k; if(m>1)m=1; if(m<-1)m=-1; return l-a*m}
+        BEGIN{printf "#%02x%02x%02x\n", f(0)*255+.5, f(8)*255+.5, f(4)*255+.5}'
+}
+# Farbton (0-360) aus "r,g,b"
+hue() {
+    awk -F, '{r=$1/255;g=$2/255;b=$3/255; mx=r;if(g>mx)mx=g;if(b>mx)mx=b; mn=r;if(g<mn)mn=g;if(b<mn)mn=b;
+        d=mx-mn; if(d==0){print 220;exit} if(mx==r)h=(g-b)/d%6; else if(mx==g)h=(b-r)/d+2; else h=(r-g)/d+4;
+        h*=60; if(h<0)h+=360; printf "%d\n", h}' <<<"$1"
+}
+
+conf() {  # conf SCHLÜSSEL STANDARD
+    local v=""
+    [[ -f $CFG/icons.conf ]] && v=$(sed -n "s/^[[:space:]]*$1[[:space:]]*=[[:space:]]*\([^#[:space:]]*\).*/\1/p" "$CFG/icons.conf" | tail -n1)
+    printf '%s' "${v:-$2}"
+}
+
+# ---------------------------------------------------------------- Symbol-Design schreiben
+build_theme() {  # build_theme ZIELORDNER KACHEL SYMBOL ELTERN RADIUS
+    local dest=$1 bg=$2 fg=$3 parent=$4 rx=$5 tmp name glyph file d vb
+    mkdir -p "$(dirname "$dest")"
+    tmp=$(mktemp -d "$(dirname "$dest")/.kiesel-icons.XXXXXX")
+    mkdir -p "$tmp/scalable/apps"
+    cat > "$tmp/index.theme" <<THEME
+[Icon Theme]
+Name=Kiesel
+Comment=Themed Icons von Kiesel OS (erzeugt von kiesel-icons)
+Inherits=$parent,breeze,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+THEME
+
+    # Systemliste zuerst, dann eigene Liste (spätere Einträge gewinnen)
+    declare -A map=()
+    local list
+    for list in "$SYS/apps.txt" "$CFG/icons/apps.txt"; do
+        [[ -f $list ]] || continue
+        while read -r name glyph _; do
+            [[ -z ${name:-} || $name == \#* || -z ${glyph:-} ]] && continue
+            map[$name]=$glyph
+        done < "$list"
+    done
+
+    for name in "${!map[@]}"; do
+        glyph=${map[$name]}
+        file=$CFG/icons/glyphs/$glyph.svg
+        [[ -f $file ]] || file=$SYS/glyphs/$glyph.svg
+        [[ -f $file ]] || { echo "kiesel-icons: Symbol fehlt: $glyph" >&2; continue; }
+        # alle Pfade und die viewBox aus dem Symbol übernehmen
+        d=$(grep -o ' d="[^"]*"' "$file" | sed 's/^ d="//; s/"$//' | tr '\n' ' ')
+        [[ -n ${d// } ]] || { echo "kiesel-icons: keine Pfade in $file" >&2; continue; }
+        vb=$(grep -o 'viewBox="[^"]*"' "$file" | head -n1 | sed 's/viewBox="//; s/"//')
+        [[ -n $vb ]] || vb="0 0 24 24"
+        # Symbol auf 34×34 px in die Mitte der 64-px-Kachel setzen (ohne verschachteltes <svg>,
+        # damit es auch Qt/Plasma korrekt zeichnet)
+        local tf
+        tf=$(awk -v vb="$vb" 'BEGIN{split(vb,a," "); m=a[3]>a[4]?a[3]:a[4]; s=34/m;
+             printf "translate(%.3f %.3f) scale(%.6f) translate(%s %s)", 15+(34-a[3]*s)/2, 15+(34-a[4]*s)/2, s, -a[1], -a[2]}')
+        cat > "$tmp/scalable/apps/$name.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="$rx" ry="$rx" fill="$bg"/>
+  <path transform="$tf" fill="$fg" d="$d"/>
+</svg>
+SVG
+    done
+
+    rm -rf "$dest.old"
+    [[ -d $dest ]] && mv "$dest" "$dest.old"
+    mv "$tmp" "$dest"
+    rm -rf "$dest.old"
+}
+
+apply_icon_theme() {  # GTK-Programme auf ein Symbol-Design umstellen
+    command -v gsettings >/dev/null || return 0
+    gsettings set org.gnome.desktop.interface icon-theme "$1" 2>/dev/null || true
+}
+
+notify_change() {  # Programme laden geänderte Symbole, wenn das Design kurz wechselt
+    command -v gsettings >/dev/null || return 0
+    local cur
+    cur=$( { gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null || true; } | tr -d "'")
+    [[ $cur == "$THEME" ]] || return 0
+    gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark 2>/dev/null || true
+    sleep 0.3
+    gsettings set org.gnome.desktop.interface icon-theme "$THEME" 2>/dev/null || true
+}
+
+# ---------------------------------------------------------------- Aufruf
+case ${1:-} in
+    --build)
+        [[ $# -eq 4 ]] || { echo "Aufruf: kiesel-icons --build ZIELORDNER KACHEL SYMBOL" >&2; exit 1; }
+        SYS=$(cd "$(dirname "$0")/../../share/kiesel-web/themed-icons" 2>/dev/null && pwd || echo "$SYS")
+        CFG=/nonexistent
+        build_theme "$2" "$3" "$4" Papirus-Dark 18
+        exit 0 ;;
+    --off)
+        mkdir -p "$CFG"; touch "$CFG/icons-off"
+        apply_icon_theme Papirus; say "Themed Icons aus."; exit 0 ;;
+    --on)
+        rm -f "$CFG/icons-off" "$STATE"
+        "$0" --force; apply_icon_theme "$THEME"; say "Themed Icons an."; exit 0 ;;
+    --force) rm -f "$STATE" ;;
+    "") ;;
+    *) sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 1 ;;
+esac
+
+[[ -f $CFG/icons-off ]] && exit 0
+
+# Farben: 1) feste Farben aus icons.conf, 2) Material-You-Palette der Kiesel-Shell,
+# 3) neutrales Blau als Rückfall
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}
+SESSION=${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json
+style=$(conf style auto)
+if [[ $style == auto ]]; then
+    style=dark
+    [[ -f $SESSION ]] && [[ $(jq -r '.isLightMode // false' "$SESSION" 2>/dev/null) == true ]] && style=light
+fi
+[[ $style == dark ]] || style=light
+if [[ $style == light ]]; then parent=Papirus; else parent=Papirus-Dark; fi
+
+palette=$CACHE/dms/dms-colors.json
+col() { jq -r --arg m "$style" --arg k "$1" '.colors[$m][$k] // empty' "$palette" 2>/dev/null; }
+bg=""; fg=""
+if [[ -f $palette ]]; then
+    if [[ $style == dark ]]; then
+        bg=$(col surface_container_highest); fg=$(col primary_fixed_dim)       # wie Pixel im Dunkelmodus
+    else
+        bg=$(col primary_container); fg=$(col on_primary_container)          # wie Pixel im Hellmodus
+    fi
+fi
+if [[ ! $bg =~ ^#[0-9a-fA-F]{6}$ || ! $fg =~ ^#[0-9a-fA-F]{6}$ ]]; then
+    if [[ $style == light ]]; then bg=$(hsl 215 0.60 0.88); fg=$(hsl 215 0.45 0.28)
+    else bg=$(hsl 215 0.32 0.28); fg=$(hsl 215 0.80 0.86); fi
+fi
+rx=18
+bg=$(conf tile "$bg"); fg=$(conf glyph "$fg"); rx=$(conf radius "$rx")
+[[ $bg =~ ^#[0-9a-fA-F]{6}$ && $fg =~ ^#[0-9a-fA-F]{6}$ ]] || { echo "kiesel-icons: ungültige Farbe in icons.conf" >&2; exit 2; }
+[[ $rx =~ ^[0-9]+$ ]] || rx=18
+
+# Nur neu bauen, wenn sich etwas geändert hat (Farben, Stil, eigene Dateien)
+lists=$( { cat "$SYS/apps.txt" "$CFG/icons/apps.txt" 2>/dev/null || true; } | md5sum | cut -c1-12)
+glyphs=$( { ls -l --time-style=+%s "$CFG/icons/glyphs" 2>/dev/null || true; } | md5sum | cut -c1-12)
+key="$bg $fg $rx $parent $lists $glyphs"
+if [[ -f $STATE && $(cat "$STATE") == "$key" && -d $DATA/icons/$THEME ]]; then
+    exit 0
+fi
+
+build_theme "$DATA/icons/$THEME" "$bg" "$fg" "$parent" "$rx"
+mkdir -p "$(dirname "$STATE")"; printf '%s' "$key" > "$STATE"
+notify_change
+say "Themed Icons erzeugt: Kachel $bg, Symbol $fg ($style)."

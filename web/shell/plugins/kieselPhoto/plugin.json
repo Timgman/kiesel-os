@@ -1,0 +1,19 @@
+{
+    "id": "kieselPhoto",
+    "name": "Foto",
+    "description": "Bild in Material-Form",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "image",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

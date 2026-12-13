@@ -1,0 +1,71 @@
+#!/usr/bin/env bash
+# kiesel-apps – Programme aus den Arch-Paketquellen und dem AUR finden und installieren,
+# ohne Befehle auswendig zu kennen. Nutzt paru (AUR-Helfer) und zeigt alles in Fenstern.
+#
+#   kiesel-apps                 Suche starten
+#   kiesel-apps SUCHBEGRIFF     direkt suchen
+#   kiesel-apps --update        alles aktualisieren (System + AUR)
+#   kiesel-apps --remove        installiertes Programm entfernen
+set -uo pipefail
+
+TITLE="Apps installieren"
+TERM_CMD=(kgx --)
+command -v kgx >/dev/null || TERM_CMD=(xterm -e)
+
+need() {
+    command -v "$1" >/dev/null && return 0
+    zenity --error --title="$TITLE" --text="Das Programm „$1“ fehlt. Bitte im Terminal installieren: sudo pacman -S $2" 2>/dev/null
+    exit 1
+}
+need zenity zenity
+need paru paru-bin
+
+run_in_terminal() {  # zeigt den Befehl, damit man Passwort und Rückfragen sieht
+    local cmd="$*"
+    "${TERM_CMD[@]}" bash -c "echo '› $cmd'; echo; $cmd; status=\$?; echo; \
+        if [ \$status -eq 0 ]; then echo 'Fertig. Das Fenster kann geschlossen werden.'; \
+        else echo 'Es gab ein Problem (Code '\$status'). Hilfe: kiesel-hilfe apps'; fi; read -r -p 'Enter zum Schließen…' _"
+}
+
+case ${1:-} in
+    --update)
+        run_in_terminal paru -Syu
+        exit 0 ;;
+    --remove)
+        pkg=$(pacman -Qeq | zenity --list --title="$TITLE" --text="Welches Programm soll entfernt werden?" \
+            --column="Paket" --width=480 --height=560 2>/dev/null) || exit 0
+        [[ -n $pkg ]] && run_in_terminal paru -Rns "$pkg"
+        exit 0 ;;
+esac
+
+query=${1:-}
+if [[ -z $query ]]; then
+    query=$(zenity --entry --title="$TITLE" --width=460 \
+        --text="Wonach suchst du? (z. B. spotify, gimp, discord, steam)
+
+Tipp: Viele Apps findest du auch im App-Store „Bazaar“." 2>/dev/null) || exit 0
+fi
+[[ -n ${query// } ]] || exit 0
+
+# Suche in Paketquellen und AUR (paru zeigt beides). Ergebnis als Liste: Quelle, Name, Version, Beschreibung
+results=$( (paru -Ss --bottomup "$query" 2>/dev/null || true) | awk '
+    /^[^ ]/ { split($1, a, "/"); src=a[1]; name=a[2]; ver=$2; getline d; sub(/^ +/, "", d);
+              if (src == "aur") src="AUR (Gemeinschaft)"; else src="Arch (offiziell)";
+              print src "\n" name "\n" ver "\n" d }' | head -n 400)
+
+if [[ -z $results ]]; then
+    zenity --info --title="$TITLE" --text="Nichts gefunden für „$query“.\n\nVersuche einen anderen Begriff oder schau in Bazaar." 2>/dev/null
+    exit 0
+fi
+
+pkg=$(printf '%s\n' "$results" | zenity --list --title="$TITLE: $query" --width=900 --height=600 \
+    --text="Wähle ein Programm. Offizielle Pakete sind geprüft. AUR-Pakete stammen aus der Gemeinschaft." \
+    --column="Quelle" --column="Name" --column="Version" --column="Beschreibung" --print-column=2 2>/dev/null) || exit 0
+[[ -n $pkg ]] || exit 0
+
+if printf '%s\n' "$results" | grep -qx -- "$pkg" && \
+   printf '%s\n' "$results" | grep -B1 -x -- "$pkg" | head -1 | grep -q AUR; then
+    zenity --question --title="$TITLE" --width=460 \
+        --text="„$pkg“ kommt aus dem AUR. Das sind Bauanleitungen aus der Gemeinschaft, nicht von Arch geprüft.\n\nIm nächsten Fenster kannst du die Anleitung ansehen (mit q schließen) und dann bestätigen.\n\nFortfahren?" 2>/dev/null || exit 0
+fi
+run_in_terminal paru -S "$pkg"

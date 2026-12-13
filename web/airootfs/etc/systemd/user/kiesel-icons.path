@@ -1,0 +1,12 @@
+[Unit]
+Description=Kiesel OS: Themed Icons neu erzeugen, wenn sich Farben oder Hell/Dunkel ändern
+
+[Path]
+PathChanged=%h/.cache/dms/dms-colors.json
+PathChanged=%h/.local/state/dms/session.json
+PathChanged=%h/.config/kiesel/icons.conf
+PathChanged=%h/.config/kiesel/icons/apps.txt
+Unit=kiesel-icons.service
+
+[Install]
+WantedBy=default.target

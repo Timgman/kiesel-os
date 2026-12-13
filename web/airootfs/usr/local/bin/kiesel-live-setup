@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# kiesel-live-setup – läuft nur im Live-System (vor dem Anmeldebildschirm): legt den Benutzer
+# "live" ohne Passwort an und meldet ihn automatisch in Hyprland mit der Kiesel-Shell an.
+set -u
+
+if ! locale -a 2>/dev/null | grep -qi '^de_DE\.utf8$'; then
+    locale-gen
+fi
+
+if ! id live >/dev/null 2>&1; then
+    useradd -m -G wheel,video,input,lp -s /bin/bash -c "Kiesel Live" live
+    passwd -d live
+    # Ohne Passwort kann der Schlüsselbund nicht entsperrt werden: Chromium soll im
+    # Live-System nicht danach fragen.
+    echo '--password-store=basic' >> /home/live/.config/chromium-flags.conf
+    chown live:live /home/live/.config/chromium-flags.conf
+fi
+getent group greeter >/dev/null && usermod -aG greeter live
+install -Dm440 /dev/stdin /etc/sudoers.d/10-live <<<'live ALL=(ALL:ALL) NOPASSWD: ALL'
+
+# Flathub für Bazaar (falls das flatpak-Paket es nicht schon mitbringt)
+flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo >/dev/null 2>&1 || true
+
+# Anmeldung: im Live-System automatisch, danach (Abmelden) der Kiesel-Anmeldebildschirm
+kiesel-greetd-config live
+kiesel-greeter-theme live >/dev/null 2>&1 || true

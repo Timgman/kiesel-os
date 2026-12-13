@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=Zurücksetzen
+GenericName=Sicherungspunkte
+Comment=System auf einen Stand vor einem Update zurücksetzen
+Exec=kiesel-zuruecksetzen
+Icon=kiesel-zuruecksetzen
+Categories=System;Settings;
+Keywords=snapshot;snapper;backup;sicherung;rollback;wiederherstellen;update;

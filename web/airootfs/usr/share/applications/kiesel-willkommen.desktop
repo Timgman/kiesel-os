@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Willkommen
+Comment=Kiesel OS einrichten, Design wählen und die Bedienung kennenlernen
+Exec=dms ipc call kiesel-welcome open
+Icon=kiesel-willkommen
+Categories=System;Settings;
+Keywords=welcome;tour;einrichten;design;vorlage;gesten;
+Actions=design;
+
+[Desktop Action design]
+Name=Design-Vorlage wählen
+Exec=dms ipc call kiesel-welcome design

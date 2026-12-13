@@ -1,0 +1,19 @@
+{
+    "id": "kieselClock",
+    "name": "Uhr",
+    "description": "Große Uhr in Material-Formen",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "schedule",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

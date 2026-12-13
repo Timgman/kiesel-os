@@ -1,0 +1,10 @@
+# Kiesel OS Web – vorinstallierte Web-Apps
+# Format: ID | Name | Adresse | Symbol (Name aus dem Symbol-Design, siehe themed-icons/apps.txt)
+# Daraus entstehen beim ISO-Bau /usr/share/applications/kiesel-webapp-<ID>.desktop.
+# Eigene Web-Apps später einfach mit:  kiesel-webapp add "Name" https://adresse
+# oder in Chromium: Menü ⋮ → "Streamen, speichern und teilen" → "Seite als App installieren".
+mail     | Gmail        | https://mail.google.com/      | kiesel-web-mail
+youtube  | YouTube      | https://www.youtube.com/      | kiesel-web-video
+drive    | Drive        | https://drive.google.com/     | kiesel-web-cloud
+docs     | Docs         | https://docs.google.com/      | kiesel-web-docs
+calendar | Kalender     | https://calendar.google.com/  | kiesel-web-calendar

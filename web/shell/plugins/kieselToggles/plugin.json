@@ -1,0 +1,19 @@
+{
+    "id": "kieselToggles",
+    "name": "Schnellschalter",
+    "description": "WLAN, Bluetooth, Nicht stören, Dunkles Design",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "toggle_on",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

@@ -1,0 +1,19 @@
+{
+    "id": "kieselPhone",
+    "name": "Handy",
+    "description": "Dein Handy über KDE Connect: Akku, klingeln lassen, Dateien senden",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "smartphone",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}

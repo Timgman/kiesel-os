@@ -1,0 +1,13 @@
+[Unit]
+Description=Kiesel OS Web: Live-Benutzer und Anmeldung vorbereiten
+ConditionPathExists=/run/archiso
+Before=display-manager.service systemd-user-sessions.service
+After=systemd-tmpfiles-setup.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/bin/kiesel-live-setup
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

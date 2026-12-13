@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hilfe
+Comment=Apps installieren, Aussehen anpassen, Tastenkürzel
+Exec=kiesel-hilfe
+Icon=kiesel-help
+Categories=System;
+StartupWMClass=kiesel-help

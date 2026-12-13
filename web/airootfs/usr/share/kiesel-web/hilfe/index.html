@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>Kiesel OS Hilfe</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  :root { --bg:#111410; --card:#1d211b; --card2:#272b25; --fg:#e1e4da; --sub:#c2c8bb; --acc:#a6d394; --onacc:#12380a; }
+  @media (prefers-color-scheme: light) { :root { --bg:#f8faf0; --card:#eceee4; --card2:#e1e4d9; --fg:#191d16; --sub:#43483e; --acc:#3d6930; --onacc:#ffffff; } }
+  * { box-sizing:border-box }
+  body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.55 "Google Sans Flex","Google Sans","Roboto",sans-serif; }
+  header { padding:48px 32px 24px; max-width:980px; margin:auto }
+  h1 { font-size:44px; margin:0 0 8px; font-weight:700; letter-spacing:-.5px }
+  header p { color:var(--sub); margin:0 }
+  nav { display:flex; flex-wrap:wrap; gap:8px; padding:0 32px 8px; max-width:980px; margin:auto }
+  nav a { background:var(--card2); color:var(--fg); text-decoration:none; padding:10px 18px; border-radius:999px; font-weight:500 }
+  nav a:hover { background:var(--acc); color:var(--onacc) }
+  main { max-width:980px; margin:auto; padding:8px 32px 64px }
+  section { background:var(--card); border-radius:28px; padding:28px 32px; margin:16px 0 }
+  h2 { font-size:26px; margin:0 0 12px }
+  h3 { font-size:18px; margin:20px 0 6px; color:var(--acc) }
+  code, kbd { background:var(--card2); border-radius:8px; padding:2px 8px; font-family:"Fira Code",monospace; font-size:14px }
+  kbd { border-bottom:2px solid rgba(0,0,0,.35) }
+  pre { background:var(--card2); border-radius:16px; padding:14px 18px; overflow:auto }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:12px }
+  .tile { background:var(--card2); border-radius:20px; padding:16px 18px }
+  .tile b { display:block; margin-bottom:4px }
+  .pill { display:inline-block; background:var(--acc); color:var(--onacc); border-radius:999px; padding:2px 12px; font-size:13px; font-weight:600 }
+  table { width:100%; border-collapse:collapse } td { padding:8px 6px; border-bottom:1px solid var(--card2) } td:first-child { white-space:nowrap; width:1% }
+</style>
+</head>
+<body>
+<header>
+  <h1>Hilfe für Kiesel OS</h1>
+  <p>Alles Wichtige auf einer Seite: Apps installieren, Aussehen anpassen, Tastenkürzel.</p>
+</header>
+<nav>
+  <a href="#apps">Apps installieren</a><a href="#aussehen">Aussehen anpassen</a><a href="#widgets">Widgets</a>
+  <a href="#fenster">Fenster &amp; Tasten</a><a href="#handy">Handy</a><a href="#drucker">Drucker</a><a href="#system">Updates &amp; Zurücksetzen</a><a href="#probleme">Wenn etwas hakt</a>
+</nav>
+<main>
+<section id="apps">
+  <h2>Apps installieren</h2>
+  <p>Es gibt drei Wege. Nimm den ersten, der klappt:</p>
+  <div class="grid">
+    <div class="tile"><span class="pill">1 · am einfachsten</span><b>Bazaar (App-Store)</b>Im Launcher „Bazaar“ öffnen, App suchen, „Installieren“. Die Apps kommen von Flathub und laufen abgeschottet vom System. Ideal für Spotify, Discord, GIMP, Steam, OBS …</div>
+    <div class="tile"><span class="pill">2 · mehr Auswahl</span><b>Kiesel Apps</b>Im Launcher „Apps installieren“ öffnen, Namen eingeben, aus der Liste wählen. Sucht in den offiziellen Arch-Paketen <i>und</i> im AUR. Ein Terminal-Fenster zeigt, was passiert, und fragt nach deinem Passwort.</div>
+    <div class="tile"><span class="pill">3 · für Profis</span><b>Terminal</b>Mit <code>paru</code> geht alles mit einem Befehl, siehe unten.</div>
+  </div>
+  <h3>AppImages (Gear Lever)</h3>
+  <p>Manche Programme gibt es auf ihrer Webseite als einzelne <code>.AppImage</code>-Datei. Lade sie herunter und öffne sie per Doppelklick in <b>Gear Lever</b>. Mit „Entsperren“ und „Ins Menü verschieben“ landet die App im Launcher und bekommt ein Kiesel-Symbol. In Gear Lever kannst du sie später auch aktualisieren oder entfernen.</p>
+  <h3>Was ist das AUR?</h3>
+  <p>Das <b>Arch User Repository</b> ist eine Sammlung von Bauanleitungen aus der Gemeinschaft. Dort gibt es fast jedes Linux-Programm, aber die Pakete werden nicht von Arch geprüft. <code>paru</code> ist der „AUR-Helfer“: Er lädt die Anleitung, zeigt sie dir und baut das Programm. Er ist bei Kiesel OS schon installiert.</p>
+  <h3>Die wichtigsten Befehle</h3>
+  <table>
+    <tr><td><code>paru suchwort</code></td><td>suchen und per Nummer auswählen (offiziell + AUR)</td></tr>
+    <tr><td><code>paru -S name</code></td><td>Programm installieren</td></tr>
+    <tr><td><code>paru -Rns name</code></td><td>Programm wieder entfernen</td></tr>
+    <tr><td><code>paru</code></td><td>alles aktualisieren (System und AUR)</td></tr>
+    <tr><td><code>flatpak install flathub name</code></td><td>Flatpak-App ohne Bazaar installieren</td></tr>
+  </table>
+  <p>Bei Rückfragen von paru reicht meist <kbd>Enter</kbd>. Die AUR-Anleitung schließt du mit <kbd>q</kbd>.</p>
+</section>
+
+<section id="aussehen">
+  <h2>Aussehen anpassen</h2>
+  <p><b>Schnell ein ganz anderes Aussehen:</b> In der App „Willkommen“ (Launcher, oder <kbd>Super</kbd> + <kbd>F1</kbd>) gibt es Design-Vorlagen: <b>Pixel</b>, <b>ChromeOS</b>, <b>Kompakt</b> und <b>Verspielt</b>. Eine Vorlage stellt Leiste, Ecken, Abstände und Farbstil auf einmal ein, danach kannst du alles einzeln weiter ändern.</p>
+  <p>Fast alles stellst du in den <b>Einstellungen</b> ein: <kbd>Super</kbd> + <kbd>,</kbd> oder in den Schnelleinstellungen unten rechts auf das Zahnrad.</p>
+  <div class="grid">
+    <div class="tile"><b>Hintergrundbild &amp; Farben</b>Bild wählen, die Farben passen sich automatisch an (Material You). Farbstil, Hell/Dunkel und Kontrast gibt es hier auch.</div>
+    <div class="tile"><b>Schriftarten &amp; Bewegung</b>Schrift, Größe und wie schnell und verspielt Animationen sind.</div>
+    <div class="tile"><b>Interface-Stil</b>Ecken, Schatten, Unschärfe und Dichte (luftig bis kompakt).</div>
+    <div class="tile"><b>Leiste</b>Position (unten wie ChromeOS, oben, seitlich), Inhalte links/mittig/rechts, Transparenz.</div>
+    <div class="tile"><b>Launcher</b>Aussehen und Verhalten der App-Übersicht (Super-Taste).</div>
+    <div class="tile"><b>Sperrbildschirm</b>Uhr-Stil, Logo, Hintergrund und was beim Sperren angezeigt wird.</div>
+  </div>
+  <h3>Symbole wie am Pixel</h3>
+  <p>Die App-Symbole werden automatisch in deinen Farben erzeugt. Eigene Zuordnungen und Symbole: <code>~/.config/kiesel/icons/apps.txt</code> und <code>~/.config/kiesel/icons/glyphs/</code>. Bunte Symbole statt Pixel-Stil: im Terminal <code>kiesel-icons --off</code> (zurück mit <code>--on</code>).</p>
+</section>
+
+<section id="widgets">
+  <h2>Widgets</h2>
+  <p>Rechtsklick auf den Desktop oder Einstellungen → <b>Desktop-Widgets</b> → „Hinzufügen“. Die Kiesel-Widgets: Uhr, Auf einen Blick, Wetter, Kalender, Medien, Bluetooth, Kopfhörer-Akku, Akku, Schnellschalter, Lautstärke &amp; Helligkeit, Aufgaben, Timer, Foto, System, Handy, Logo.</p>
+  <p>Jedes Widget hat eigene Einstellungen: <b>Farbe</b>, <b>Form</b> (z. B. Keks, Blüte, Pille), <b>Deckkraft</b> und Extras wie den Uhr-Stil. Verschieben und Größe ändern geht im Bearbeiten-Modus.</p>
+</section>
+
+<section id="fenster">
+  <h2>Fenster &amp; Tastenkürzel</h2>
+  <table>
+    <tr><td><kbd>Super</kbd></td><td>Launcher öffnen (wie die Alles-Taste bei ChromeOS)</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>[</kbd> / <kbd>]</kbd></td><td>Fenster links / rechts andocken</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>=</kbd></td><td>maximieren und zurück</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>-</kbd></td><td>minimieren (zurückholen mit <kbd>Super</kbd> + <kbd>S</kbd>)</td></tr>
+    <tr><td><kbd>Alt</kbd> + <kbd>Tab</kbd></td><td>zwischen Fenstern wechseln</td></tr>
+    <tr><td><kbd>F5</kbd> oder <kbd>Super</kbd> + <kbd>Tab</kbd></td><td>Übersicht aller Fenster</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>Q</kbd></td><td>Fenster schließen</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>A</kbd></td><td>Schnelleinstellungen</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>B</kbd> / <kbd>T</kbd></td><td>Browser / Terminal</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd></td><td>Bildschirm sperren</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>F5</kbd> oder <kbd>Druck</kbd></td><td>Bildschirmfoto (Bereich auswählen)</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>F5</kbd></td><td>Bildschirmfoto vom ganzen Bildschirm</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>V</kbd></td><td>Zwischenablage-Verlauf</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>/</kbd></td><td>alle Tastenkürzel anzeigen</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>F1</kbd></td><td>Willkommen (Einrichtung und Tour) öffnen</td></tr>
+  </table>
+  <h3>Touchpad-Gesten</h3>
+  <table>
+    <tr><td>3 Finger nach oben / unten</td><td>Übersicht aller Fenster öffnen / schließen</td></tr>
+    <tr><td>3 Finger zur Seite</td><td>Arbeitsfläche wechseln</td></tr>
+    <tr><td>4 Finger nach oben / unten</td><td>Launcher öffnen / schließen</td></tr>
+  </table>
+  <p>Eigene Tastenkürzel: Einstellungen → Tastenkürzel, oder in <code>~/.config/hypr/dms/binds-user.lua</code>.</p>
+</section>
+
+<section id="handy">
+  <h2>Handy verbinden</h2>
+  <p>Installiere auf deinem Handy die App <b>KDE Connect</b> (Play Store oder F-Droid). Öffne am Laptop „KDE Connect“ (oder im Handy-Widget „Einrichten“), wähle dein Handy und bestätige die Kopplung auf beiden Geräten. Beide müssen im selben WLAN sein.</p>
+  <div class="grid">
+    <div class="tile"><b>Benachrichtigungen</b>Nachrichten vom Handy erscheinen am Laptop, du kannst direkt antworten.</div>
+    <div class="tile"><b>Dateien &amp; Zwischenablage</b>Dateien hin und her schicken, kopierter Text landet auf dem anderen Gerät.</div>
+    <div class="tile"><b>Handy-Widget</b>Akkustand, „Klingeln lassen“ zum Wiederfinden und „Datei senden“.</div>
+  </div>
+</section>
+
+<section id="drucker">
+  <h2>Drucker</h2>
+  <p>Die meisten WLAN- und USB-Drucker funktionieren ohne Treiber: einfach einschalten und im Druckdialog auswählen. Erscheint der Drucker nicht, öffne im Launcher „Druckeinstellungen“ und klicke auf „Hinzufügen“.</p>
+</section>
+
+<section id="system">
+  <h2>Updates &amp; Zurücksetzen</h2>
+  <p>Kiesel OS bekommt Updates direkt von Arch Linux. Ein <b>Pfeil in der Leiste</b> zeigt an, wenn Updates da sind (System, AUR und Flatpak). Antippen und „Aktualisieren“ wählen. Alternativ: „Apps installieren“ → „Alles aktualisieren“ oder im Terminal <code>paru</code>. Einmal pro Woche ist ein guter Rhythmus.</p>
+  <h3>Sicherungspunkte</h3>
+  <p>Vor und nach jedem Update merkt sich Kiesel OS automatisch den Stand des Systems. <b>Deine eigenen Dateien</b> sind davon nicht betroffen und bleiben beim Zurücksetzen immer erhalten.</p>
+  <div class="grid">
+    <div class="tile"><span class="pill">läuft noch</span><b>App „Zurücksetzen“</b>Im Launcher öffnen, „Auf einen früheren Stand zurücksetzen“, den Stand vor dem Update wählen, neu starten. Hier kannst du auch selbst einen Sicherungspunkt anlegen.</div>
+    <div class="tile"><span class="pill">startet nicht mehr</span><b>Startmenü</b>Beim Einschalten im Startmenü „Kiesel OS – frühere Stände“ wählen und einen Stand vor dem Update starten. Dort dann die App „Zurücksetzen“ öffnen und diesen Stand dauerhaft einstellen.</div>
+  </div>
+</section>
+
+<section id="probleme">
+  <h2>Wenn etwas hakt</h2>
+  <table>
+    <tr><td>Oberfläche hängt</td><td>Im Terminal <code>dms restart</code> oder ab- und wieder anmelden.</td></tr>
+    <tr><td>Kein WLAN</td><td>Schnelleinstellungen → WLAN antippen → Netz wählen.</td></tr>
+    <tr><td>App fehlt im Launcher</td><td>Kurz warten oder ab- und anmelden; Flatpak-Apps brauchen manchmal einen Neustart.</td></tr>
+    <tr><td>Nach einem Update geht etwas nicht</td><td>App „Zurücksetzen“ → Stand vor dem Update wählen.</td></tr>
+    <tr><td>Installation klappt nicht</td><td>Erst <code>paru</code> (alles aktualisieren), dann nochmal versuchen. Hilft das nicht: die Fehlermeldung kopieren und im Arch-Wiki oder Forum suchen.</td></tr>
+  </table>
+</section>
+</main>
+</body>
+</html>

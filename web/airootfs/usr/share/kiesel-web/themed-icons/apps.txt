@@ -1,0 +1,50 @@
+# Kiesel OS Web – Themed Icons: welche App welches Symbol bekommt.
+# Format: <Icon-Name aus der .desktop-Datei>  <Symbol aus glyphs/ ohne .svg>
+# Apps, die hier fehlen, behalten ihr buntes Papirus-Symbol.
+#
+# Eigene Zuordnungen ohne Root-Rechte: ~/.config/kiesel/icons/apps.txt (gleiches Format,
+# überschreibt diese Datei) und eigene Symbole als SVG in ~/.config/kiesel/icons/glyphs/.
+# Den Icon-Namen einer App findest du in ihrer .desktop-Datei (Zeile Icon=…),
+# z. B. mit:  grep ^Icon= /usr/share/applications/*.desktop
+
+# Browser und Web-Apps
+chromium                    public
+applications-internet       language
+kiesel-web-mail             mail
+kiesel-web-video            smart_display
+kiesel-web-cloud            cloud
+kiesel-web-docs             description
+kiesel-web-calendar         calendar_today
+
+# System-Apps (GNOME-Apps im Kiesel-System)
+org.gnome.Nautilus          folder
+org.gnome.Console           terminal
+org.gnome.TextEditor        edit_note
+org.gnome.Calculator        calculate
+org.gnome.Loupe             image
+org.gnome.Papers            picture_as_pdf
+org.gnome.FileRoller        folder_zip
+org.gnome.Snapshot          photo_camera
+org.gnome.Showtime          movie
+org.gnome.Decibels          music_note
+org.gnome.baobab            pie_chart
+org.gnome.DiskUtility       hard_drive
+io.github.kolunmi.Bazaar    shopping_bag
+it.mijorus.gearlever        apps
+dev.duxlabs.shell           settings
+kiesel-install              install_desktop
+kiesel-help                 help
+kiesel-apps                 install_desktop
+kiesel-zuruecksetzen        history
+kiesel-willkommen           waving_hand
+kdeconnect                  smartphone
+kdeconnectindicator         smartphone
+printer                     print
+system-file-manager         folder
+utilities-terminal          terminal
+preferences-system          settings
+accessories-calculator      calculate
+accessories-text-editor     edit_note
+utilities-system-monitor    monitor_heart
+system-software-install     install_desktop
+preferences-desktop-theme   palette

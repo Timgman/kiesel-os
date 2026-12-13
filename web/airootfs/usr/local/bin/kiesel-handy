@@ -1,0 +1,64 @@
+#!/usr/bin/env bash
+# kiesel-handy – kleine Brücke zu KDE Connect für das Handy-Widget und Tastenkürzel.
+#
+#   kiesel-handy status        eine Zeile: id<TAB>name<TAB>akku(-1=unbekannt)<TAB>lädt(0/1)<TAB>erreichbar(0/1)
+#   kiesel-handy ring          Handy klingeln lassen (zum Wiederfinden)
+#   kiesel-handy ping          kurze Nachricht ans Handy
+#   kiesel-handy senden [DATEI…]  Dateien schicken (ohne Angabe: Dateiauswahl)
+#   kiesel-handy einrichten    KDE Connect öffnen (Handy koppeln)
+#
+# Auf dem Handy wird die App „KDE Connect“ gebraucht (Play Store oder F-Droid).
+set -uo pipefail
+
+BUS=org.kde.kdeconnect
+
+daemon_up() { busctl --user status "$BUS" >/dev/null 2>&1; }
+start_daemon() {
+    daemon_up && return 0
+    [[ -x /usr/lib/kdeconnectd ]] && { setsid -f /usr/lib/kdeconnectd >/dev/null 2>&1; sleep 2; }
+}
+
+prop() {  # prop ID MODUL SCHNITTSTELLE EIGENSCHAFT → Wert
+    busctl --user get-property "$BUS" "/modules/kdeconnect/devices/$1/$2" "$3" "$4" 2>/dev/null | awk '{print $2}'
+}
+
+pick_device() {  # erreichbares gekoppeltes Gerät, sonst das erste gekoppelte
+    local id
+    id=$(kdeconnect-cli -a --id-only 2>/dev/null | head -n1)
+    [[ -n $id ]] || id=$(kdeconnect-cli -l --id-only 2>/dev/null | head -n1)
+    printf '%s' "$id"
+}
+
+cmd=${1:-status}; shift || true
+command -v kdeconnect-cli >/dev/null || { [[ $cmd == status ]] && exit 0; echo "KDE Connect ist nicht installiert." >&2; exit 1; }
+
+case $cmd in
+status)
+    daemon_up || exit 0
+    id=$(pick_device); [[ -n $id ]] || exit 0
+    name=$(busctl --user get-property "$BUS" "/modules/kdeconnect/devices/$id" org.kde.kdeconnect.device name 2>/dev/null | sed -E 's/^s "(.*)"$/\1/')
+    reach=$(busctl --user get-property "$BUS" "/modules/kdeconnect/devices/$id" org.kde.kdeconnect.device isReachable 2>/dev/null | awk '{print $2}')
+    charge=$(prop "$id" battery org.kde.kdeconnect.device.battery charge)
+    charging=$(prop "$id" battery org.kde.kdeconnect.device.battery isCharging)
+    printf '%s\t%s\t%s\t%s\t%s\n' "$id" "${name:-Handy}" "${charge:--1}" \
+        "$([[ $charging == true ]] && echo 1 || echo 0)" "$([[ $reach == true ]] && echo 1 || echo 0)"
+    ;;
+ring|ping)
+    start_daemon; id=$(pick_device)
+    [[ -n $id ]] || { notify-send -a "Kiesel OS" -i smartphone "Kein Handy gekoppelt" "Öffne „KDE Connect“, um dein Handy zu verbinden."; exit 1; }
+    kdeconnect-cli -d "$id" "--$cmd" ;;
+senden)
+    start_daemon; id=$(pick_device)
+    [[ -n $id ]] || { notify-send -a "Kiesel OS" -i smartphone "Kein Handy gekoppelt" "Öffne „KDE Connect“, um dein Handy zu verbinden."; exit 1; }
+    files=("$@")
+    if [[ ${#files[@]} -eq 0 ]]; then
+        sel=$(zenity --file-selection --multiple --separator=$'\n' --title="Ans Handy senden" 2>/dev/null) || exit 0
+        mapfile -t files <<<"$sel"
+    fi
+    for f in "${files[@]}"; do [[ -n $f ]] && kdeconnect-cli -d "$id" --share "$f"; done
+    notify-send -a "Kiesel OS" -i smartphone "Ans Handy gesendet" "${#files[@]} Datei(en)" ;;
+einrichten)
+    start_daemon; exec kdeconnect-app ;;
+*)
+    echo "Unbekannter Befehl: $cmd" >&2; exit 2 ;;
+esac

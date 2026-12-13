@@ -1,0 +1,73 @@
+name: Shell testen (Web)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web/shell/**"
+      - "web/airootfs/etc/skel/.config/dms/**"
+      - "web/packages.txt"
+      - "web/aur.txt"
+      - "web/build-aur.sh"
+      - "web/airootfs/etc/skel/.config/hypr/**"
+      - "web/airootfs/etc/skel/.local/state/dms/**"
+      - ".github/workflows/shell-test.yml"
+
+concurrency:
+  group: shell-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Pakete installieren
+        run: |
+          pacman -Syu --noconfirm --needed git python sway grim dbus \
+            dux-shell quickshell matugen dux-gop qt6-multimedia \
+            ttf-roboto noto-fonts noto-fonts-emoji papirus-icon-theme \
+            upower bluez networkmanager libnotify glibc-locales imagemagick mesa
+          sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen
+          pacman -Qi dux-shell | head -5
+          pacman -Ql dux-shell | grep -E "/usr/bin|quickshell/[^/]*/$" | head -20
+      - uses: actions/checkout@v4
+      - name: Paketliste prüfen
+        run: |
+          mapfile -t P < <(grep -vE '^[[:space:]]*(#|$)' web/packages.txt | tr -d ' \t')
+          for p in "${P[@]}"; do pacman -Si "$p" >/dev/null 2>&1 || echo "FEHLT im Repo: $p"; done
+          echo "Repo-Pakete geprüft: ${#P[@]}"
+          names=$(grep -vE '^[[:space:]]*(#|$)' web/aur.txt | sed 's/^/arg[]=/' | paste -sd'&')
+          curl -s "https://aur.archlinux.org/rpc/v5/info?$names" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR', r['Name'], r['Version'], 'Abhängig:', r.get('Depends')) for r in d['results']]"
+          for q in dux greeter-dms dms-greeter; do
+            curl -s "https://aur.archlinux.org/rpc/v5/search/$q?by=name" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR-Suche', r['Name'], r['Version'], (r.get('Description') or '')[:80]) for r in d['results']]"
+          done
+      - name: Gear Lever auf Flathub prüfen
+        run: |
+          pacman -S --noconfirm --needed flatpak fuse2 >/dev/null
+          flatpak remote-add --if-not-exists --system flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+          flatpak remote-info --system flathub it.mijorus.gearlever
+      - name: AUR-Pakete bauen und installieren (paru, Anmeldebildschirm)
+        run: |
+          bash web/build-aur.sh /tmp/kiesel-aur
+          pacman -U --noconfirm /tmp/kiesel-aur/*.pkg.tar.zst
+          paru --version
+          dms-greeter --help 2>&1 | head -30 || true
+          pacman -Ql dux-greeter-bin | head -30
+      - name: Hyprland-Konfiguration prüfen
+        run: |
+          pacman -S --noconfirm --needed hyprland
+          id hyprtest >/dev/null 2>&1 || useradd -m hyprtest
+          cp -a web/airootfs/etc/skel/.config /home/hyprtest/ && chown -R hyprtest /home/hyprtest
+          runuser -u hyprtest -- env XDG_RUNTIME_DIR=/tmp Hyprland --verify-config > /tmp/hypr-check.txt 2>&1 || true
+          sed -n '/Config parsing result/,$p' /tmp/hypr-check.txt
+          if grep -q "Lua error" /tmp/hypr-check.txt; then echo "Fehler in der Hyprland-Konfiguration"; exit 1; fi
+      - name: Shell starten und Bildschirmfotos machen
+        run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shell-test
+          path: shell-test-out/
+          retention-days: 7
