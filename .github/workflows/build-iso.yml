@@ -24,7 +24,9 @@ jobs:
         run: sudo ENGINE=docker bash ./build-docker.sh
 
       - name: Prüfsumme
-        run: cd out && sha256sum *.iso | tee SHA256SUMS
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" out
+          cd out && sha256sum *.iso | tee SHA256SUMS
 
       - uses: actions/upload-artifact@v4
         with:
