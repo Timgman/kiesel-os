@@ -1,0 +1,52 @@
+#!/usr/bin/env python3
+"""Erzeugt eine Test-Konfiguration mit allen Kiesel-Widgets auf dem Desktop."""
+import json, os, sys
+
+home, wallpaper = sys.argv[1], sys.argv[2]
+variant_override = sys.argv[3] if len(sys.argv) > 3 else ""
+
+# (id, x, y, Breite, Höhe) in Bildpunkten bei 1920x1080
+layout = [
+    ("kieselGlance",      40,  40, 520, 110),
+    ("kieselClock",       40, 170, 260, 260),
+    ("kieselWeather",    320, 170, 340, 200),
+    ("kieselMedia",       40, 450, 400, 180),
+    ("kieselBluetooth",  460, 390, 340, 240),
+    ("kieselHeadphones", 690, 170, 200, 200),
+    ("kieselCalendar",   910,  40, 320, 330),
+    ("kieselBattery",    910, 390, 360, 170),
+    ("kieselToggles",   1250,  40, 360, 220),
+    ("kieselTasks",     1630,  40, 270, 300),
+    ("kieselTimer",     1290, 280, 240, 270),
+    ("kieselPhoto",     1550, 360, 240, 240),
+    ("kieselSystem",     820, 580, 360, 160),
+    ("kieselSliders",   1200, 580, 360, 150),
+]
+instances, positions = [], {}
+for i, (pid, x, y, w, h) in enumerate(layout):
+    iid = f"dw_kiesel_{i:02d}"
+    cfg = {"syncPositionAcrossScreens": True}
+    if variant_override:
+        cfg["variant"] = variant_override
+    if pid == "kieselTasks":
+        cfg["items"] = [{"text": "Kiesel OS testen", "done": True}, {"text": "Hintergrund aussuchen", "done": False}, {"text": "Apps installieren", "done": False}]
+    instances.append({"id": iid, "widgetType": pid, "name": pid, "enabled": True, "config": cfg})
+    positions[iid] = {"_synced": {"x": x / 1920, "y": y / 1080, "width": w, "height": h}}
+
+settings = {
+    "currentThemeName": "dynamic",
+    "matugenScheme": "scheme-tonal-spot",
+    "desktopWidgetInstances": instances,
+    "weatherEnabled": True,
+    "useAutoLocation": True,
+}
+session = {
+    "wallpaperPath": wallpaper,
+    "isLightMode": False,
+    "desktopWidgetInstancePositions": positions,
+}
+os.makedirs(f"{home}/.config/dms", exist_ok=True)
+os.makedirs(f"{home}/.local/state/dms", exist_ok=True)
+json.dump(settings, open(f"{home}/.config/dms/settings.json", "w"), indent=2)
+json.dump(session, open(f"{home}/.local/state/dms/session.json", "w"), indent=2)
+print("Konfiguration geschrieben")

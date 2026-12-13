@@ -1,0 +1,37 @@
+name: Shell testen (Web)
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web/shell/**"
+      - ".github/workflows/shell-test.yml"
+
+concurrency:
+  group: shell-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container:
+      image: archlinux:latest
+    steps:
+      - name: Pakete installieren
+        run: |
+          pacman -Syu --noconfirm --needed git python sway grim dbus \
+            dux-shell quickshell matugen dgop qt6-multimedia \
+            ttf-roboto noto-fonts noto-fonts-emoji papirus-icon-theme \
+            upower bluez networkmanager libnotify glibc-locales
+          sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen
+          pacman -Qi dux-shell | head -5
+          pacman -Ql dux-shell | grep -E "/usr/bin|quickshell/[^/]*/$" | head -20
+      - uses: actions/checkout@v4
+      - name: Shell starten und Bildschirmfotos machen
+        run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shell-test
+          path: shell-test-out/
+          retention-days: 7

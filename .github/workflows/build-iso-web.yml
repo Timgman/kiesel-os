@@ -1,14 +1,10 @@
 # Baut das ISO von Kiesel OS Web (ChromeOS-artige Variante) auf GitHub.
 # Start: Reiter "Actions" → "ISO bauen (Web)" → "Run workflow".
-# Läuft außerdem automatisch, wenn sich etwas im Ordner web/ ändert.
+# Läuft nur auf Knopfdruck, damit nicht jede Änderung ein ISO baut.
 name: ISO bauen (Web)
 
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - 'web/**'
-      - '.github/workflows/build-iso-web.yml'
 
 concurrency:
   group: iso-web-${{ github.ref }}

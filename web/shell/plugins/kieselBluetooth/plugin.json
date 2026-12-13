@@ -1,0 +1,19 @@
+{
+    "id": "kieselBluetooth",
+    "name": "Bluetooth",
+    "description": "Geräte verbinden und trennen, mit Akkustand",
+    "version": "1.0.0",
+    "author": "Kiesel OS",
+    "type": "desktop",
+    "capabilities": [
+        "desktop-widget"
+    ],
+    "component": "./Widget.qml",
+    "icon": "bluetooth",
+    "settings": "./Settings.qml",
+    "requires_dms": ">=2.1.0",
+    "permissions": [
+        "settings_read",
+        "settings_write"
+    ]
+}
