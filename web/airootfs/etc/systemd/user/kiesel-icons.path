@@ -1,0 +1,10 @@
+[Unit]
+Description=Kiesel OS: Themed Icons bei Farbwechsel neu erzeugen
+
+[Path]
+PathChanged=%h/.config/kdeglobals
+PathChanged=%h/.config/kiesel/icons.conf
+Unit=kiesel-icons.service
+
+[Install]
+WantedBy=default.target

@@ -7,6 +7,7 @@ und bleibt komplett anpassbar. Gebaut für das **ASUS Vivobook (Ryzen 3 3200U, R
 * **Launcher**: App-Raster mit Suche, öffnet sich auch mit der **Meta-/Windows-Taste**
 * **Chromium** (Open Source) als Mittelpunkt, **Web-Apps** (Gmail, YouTube, Drive, Docs, Kalender) öffnen in eigenen Fenstern
 * Akzentfarbe passt sich automatisch dem Hintergrundbild an
+* **Themed Icons** wie auf Pixel-Handys: einfarbige Symbole auf gerundeten Kacheln, in der Akzentfarbe des Hintergrunds
 * Kleine, schnelle Apps dazu: Dateien, Terminal, Bilder, PDF, Rechner, Screenshots, Software (Flathub)
 
 Es werden keine Google-Logos, -Schriften oder anderen proprietären Assets verwendet.
@@ -44,6 +45,11 @@ Das Live-System meldet sich automatisch an. Zum Installieren in der Leiste ganz 
 | App an die Leiste heften | im Launcher oder in der Leiste: Rechtsklick → **An Leiste anheften** |
 | Eigene Web-App | in Chromium: Menü ⋮ → **Streamen, speichern und teilen → Seite als App installieren**, oder im Terminal `kiesel-webapp add "Wetter" https://wetter.com` |
 | Web-Apps auflisten / entfernen | `kiesel-webapp list` · `kiesel-webapp remove "YouTube"` |
+| Ein App-Symbol tauschen (per Maus) | Launcher → Rechtsklick auf die App → **Anwendung bearbeiten…** → aufs Symbol klicken |
+| Themed Icons: Stil und Farben | `~/.config/kiesel/icons.conf`, z. B. `style=light`, `radius=30` (Kreis), `tile=#1f2a3a`, `glyph=#bcd3f5` – wird sofort übernommen |
+| Themed Icons: eigene Zuordnung / eigene Symbole | `~/.config/kiesel/icons/apps.txt` (`Icon-Name  Symbol`) und einfarbige SVGs in `~/.config/kiesel/icons/glyphs/`, danach `kiesel-icons` |
+| Themed Icons aus/an | `kiesel-icons --off` · `kiesel-icons --on` |
+| Themed Icons fürs ISO | `airootfs/usr/share/kiesel-web/themed-icons/apps.txt` und `glyphs/` (Material Symbols, Apache 2.0) |
 | Hell/Dunkel, Farben, Schrift | Systemeinstellungen → Farben & Designs |
 | Startzustand des Layouts (angeheftete Apps, Favoriten, Hintergrund) | `airootfs/usr/share/plasma/look-and-feel/org.kiesel.web.desktop/contents/layouts/org.kde.plasma.desktop-layout.js` (oben kommentierte Listen) |
 | Layout zurücksetzen | Systemeinstellungen → Farben & Designs → Globales Design → **Kiesel Web** → Anwenden mit Haken bei „Arbeitsflächen- und Fensterlayout“ |
@@ -75,7 +81,8 @@ web/
     ├── etc/xdg/                 Plasma-Standardwerte
     ├── etc/sddm.conf.d/         Anmeldebildschirm
     ├── etc/chromium/            Chromium-Voreinstellungen
-    ├── usr/local/bin/           kiesel-webapp, kiesel-install, kiesel-live-setup
+    ├── usr/local/bin/           kiesel-webapp, kiesel-icons, kiesel-install, kiesel-live-setup
+    ├── usr/share/kiesel-web/themed-icons/   Zuordnung App → Symbol, Symbole (SVG)
     └── usr/share/plasma/look-and-feel/org.kiesel.web.desktop/   Layout (Leiste, Launcher)
 ```
 

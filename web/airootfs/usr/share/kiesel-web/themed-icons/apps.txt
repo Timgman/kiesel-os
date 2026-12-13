@@ -1,0 +1,45 @@
+# Kiesel OS Web – Themed Icons: welche App welches Symbol bekommt.
+# Format: <Icon-Name aus der .desktop-Datei>  <Symbol aus glyphs/ ohne .svg>
+# Apps, die hier fehlen, behalten ihr buntes Papirus-Symbol.
+#
+# Eigene Zuordnungen ohne Root-Rechte: ~/.config/kiesel/icons/apps.txt (gleiches Format,
+# überschreibt diese Datei) und eigene Symbole als SVG in ~/.config/kiesel/icons/glyphs/.
+# Den Icon-Namen einer App findest du in ihrer .desktop-Datei (Zeile Icon=…),
+# z. B. mit:  grep ^Icon= /usr/share/applications/*.desktop
+
+# Browser und Web-Apps
+chromium                    public
+applications-internet       language
+kiesel-web-mail             mail
+kiesel-web-video            smart_display
+kiesel-web-cloud            cloud
+kiesel-web-docs             description
+kiesel-web-calendar         calendar_today
+
+# System-Apps
+org.kde.dolphin             folder
+system-file-manager         folder
+utilities-terminal          terminal
+preferences-system          settings
+accessories-calculator      calculate
+org.kde.gwenview            image
+gwenview                    image
+okular                      picture_as_pdf
+org.kde.okular              picture_as_pdf
+kate                        edit_note
+kwrite                      edit_note
+org.kde.kwrite              edit_note
+accessories-text-editor     edit_note
+spectacle                   screenshot_region
+org.kde.spectacle           screenshot_region
+ark                         folder_zip
+org.kde.ark                 folder_zip
+plasmadiscover              shopping_bag
+org.kde.discover            shopping_bag
+utilities-system-monitor    monitor_heart
+org.kde.plasma-systemmonitor monitor_heart
+hwinfo                      info
+kmenuedit                   apps
+kwalletmanager              key
+org.kde.kwalletmanager      key
+system-software-install     install_desktop

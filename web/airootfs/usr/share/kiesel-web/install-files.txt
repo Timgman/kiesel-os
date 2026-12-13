@@ -21,3 +21,9 @@
 /etc/locale.gen
 /etc/locale.conf
 /etc/vconsole.conf
+/usr/local/bin/kiesel-icons
+/usr/share/icons/Kiesel
+/usr/share/icons/hicolor/scalable/apps/kiesel-web-*.svg
+/etc/systemd/user/kiesel-icons.*
+/etc/systemd/user/default.target.wants/kiesel-icons.path
+/etc/xdg/autostart/kiesel-icons.desktop

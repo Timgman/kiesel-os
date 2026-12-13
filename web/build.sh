@@ -72,6 +72,15 @@ done
 info "Erzeuge Web-Apps…"
 bash "$A/usr/local/bin/kiesel-webapp" sync "$A/usr/share/kiesel-web/webapps.txt" "$A/usr/share/applications"
 
+# Themed Icons: Standard-Design (Farben passend zum Hintergrund "Meer"). Beim Anmelden
+# erzeugt kiesel-icons eine Kopie in den Farben des aktuellen Hintergrunds.
+info "Erzeuge Themed Icons…"
+bash "$A/usr/local/bin/kiesel-icons" --build "$A/usr/share/icons/Kiesel" '#31465e' '#bfd9f8'
+# Web-App-Symbole auch in hicolor, damit sie mit jedem anderen Symbol-Design funktionieren
+install -m644 "$A"/usr/share/icons/Kiesel/scalable/apps/kiesel-web-*.svg "$A/usr/share/icons/hicolor/scalable/apps/"
+mkdir -p "$A/etc/systemd/user/default.target.wants"
+ln -sf /etc/systemd/user/kiesel-icons.path "$A/etc/systemd/user/default.target.wants/kiesel-icons.path"
+
 # Dienste aktivieren (Symlinks werden hier erzeugt, nicht im Projektordner)
 S=$A/etc/systemd/system
 mkdir -p "$S/multi-user.target.wants" "$S/graphical.target.wants" "$S/bluetooth.target.wants"
@@ -98,6 +107,7 @@ file_permissions+=(
   ["/usr/local/bin/kiesel-install"]="0:0:755"
   ["/usr/local/bin/kiesel-live-setup"]="0:0:755"
   ["/usr/local/bin/kiesel-webapp"]="0:0:755"
+  ["/usr/local/bin/kiesel-icons"]="0:0:755"
 )
 PERMS
 grep -rlZ 'Arch Linux install medium' "$PROFILE"/{efiboot,syslinux,grub} 2>/dev/null \
