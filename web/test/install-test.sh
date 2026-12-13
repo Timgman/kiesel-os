@@ -57,9 +57,9 @@ echo "--- Kiesel-Dateien"; ls $M/usr/local/bin/ $M/etc/xdg/quickshell/dms-plugin
 ls -a $M/home/tim/.config/dms $M/home/tim/.config/hypr
 echo "--- AUR-Pakete"; chroot $M pacman -Q paru-bin dux-greeter-bin || true
 echo "--- greetd"; cat $M/etc/greetd/config.toml
-ls -laR $M/var/cache/dms-greeter 2>&1 | head -30; head -c 400 $M/var/cache/dms-greeter/colors.json 2>&1; echo
+ls -laR $M/var/cache/dms-greeter 2>&1 | head -30; head -c 400 $M/var/cache/dms-greeter/colors.json 2>&1 || true; echo
 chroot $M matugen --version 2>&1 | head -2
-chroot $M matugen image /usr/share/backgrounds/kiesel/wald.png -t scheme-tonal-spot --json hex --dry-run 2>&1 | head -c 600; echo
+chroot $M matugen image /usr/share/backgrounds/kiesel/wald.png -t scheme-tonal-spot --json hex --dry-run 2>&1 | head -c 600 || true; echo
  ls $M/usr/share/wayland-sessions
 echo "--- Sicherungspunkte (wie die App sie zeigt)"
 arch-chroot $M kiesel-zuruecksetzen --list || true
