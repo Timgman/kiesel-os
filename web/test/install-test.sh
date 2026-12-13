@@ -77,7 +77,8 @@ sync
 losetup -d "$LOOP"
 
 step "Installiertes System in QEMU starten"
-OVMF=$(ls /usr/share/edk2/x64/OVMF.4m.fd /usr/share/edk2-ovmf/x64/OVMF.fd 2>/dev/null | head -1)
+OVMF=/usr/share/edk2/x64/OVMF_CODE.4m.fd
+ls /usr/share/edk2/x64/
 cp /usr/share/edk2/x64/OVMF_VARS.4m.fd "$OUT/vars.fd"
 ACCEL=(-machine q35); [[ -e /dev/kvm ]] && ACCEL=(-machine q35,accel=kvm -cpu host) && echo "mit KVM"
 qemu-system-x86_64 "${ACCEL[@]}" -m 4096 -smp 4 \
