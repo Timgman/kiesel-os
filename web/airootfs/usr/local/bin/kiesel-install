@@ -128,6 +128,12 @@ mount --mkdir -o fmask=0077,dmask=0077 "$ESP" "$TARGET/efi"
 info "Installiere Pakete (das dauert eine Weile)…"
 mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
 pacstrap -K "$TARGET" "${PKGS[@]}"
+# Sicherheitsnetz: ohne pacman.conf im neuen System klappen weder AUR-Pakete noch Updates
+if [[ ! -f $TARGET/etc/pacman.conf ]]; then
+    echo "Hinweis: $TARGET/etc/pacman.conf fehlt, übernehme die des Live-Systems."
+    ls -la "$TARGET/etc/" | grep -i pacman || true
+    install -Dm644 /etc/pacman.conf "$TARGET/etc/pacman.conf"
+fi
 
 # Pakete aus dem AUR (paru, Anmeldebildschirm) wurden beim ISO-Bau gebaut und liegen bei
 AUR_PKGS=(/usr/share/kiesel-web/aur/*.pkg.tar.zst)
@@ -135,8 +141,11 @@ if [[ -e ${AUR_PKGS[0]} ]]; then
     info "Installiere mitgelieferte AUR-Pakete…"
     mkdir -p "$TARGET/var/tmp/kiesel-aur"
     cp "${AUR_PKGS[@]}" "$TARGET/var/tmp/kiesel-aur/"
-    arch-chroot "$TARGET" bash -c 'pacman -U --noconfirm --needed /var/tmp/kiesel-aur/*.pkg.tar.zst' \
-        || echo "Hinweis: AUR-Pakete konnten nicht installiert werden – später mit paru nachholen."
+    if ! arch-chroot "$TARGET" bash -c 'pacman -U --noconfirm --needed /var/tmp/kiesel-aur/*.pkg.tar.zst'; then
+        ls -la "$TARGET/etc/pacman.conf" || true
+        arch-chroot "$TARGET" ls -la /etc/pacman.conf || true
+        echo "Hinweis: AUR-Pakete konnten nicht installiert werden – später mit paru nachholen."
+    fi
     rm -rf "$TARGET/var/tmp/kiesel-aur"
 fi
 
@@ -174,7 +183,7 @@ sed -i -E \
 # ---------------------------------------------------------------- System
 info "Richte System ein…"
 ROOT_UUID=$(blkid -s UUID -o value "$ROOT")
-NVRAM=1; [[ -d /sys/firmware/efi/efivars ]] || NVRAM=0
+NVRAM=1; [[ -d /sys/firmware/efi/efivars && ${KIESEL_NO_NVRAM:-0} != 1 ]] || NVRAM=0
 
 arch-chroot "$TARGET" /bin/bash -e -s -- "$HOSTNAME_NEW" "$USERNAME" "$FULLNAME" "$TZ_NEW" "$ROOT_UUID" "$NVRAM" "${KIESEL_SKIP_FLATPAK_APPS:-0}" <<'CHROOT'
 HOSTNAME_NEW=$1; USERNAME=$2; FULLNAME=$3; TZ_NEW=$4; ROOT_UUID=$5; NVRAM=$6; SKIP_FP_APPS=$7
@@ -239,7 +248,13 @@ printf '%s:%s\n' "$USERNAME" "$PASS1" | arch-chroot "$TARGET" chpasswd
 unset PASS1 PASS2
 
 sync
-umount -R "$TARGET"
+if ! umount -R "$TARGET" 2>/dev/null; then
+    # Übrig gebliebene Hintergrundprogramme aus dem neuen System (z. B. gpg-agent) beenden
+    fuser -vm "$TARGET" 2>&1 | tail -n +2 || true
+    fuser -km "$TARGET" 2>/dev/null || true
+    sleep 2
+    umount -R "$TARGET" || umount -R -l "$TARGET"
+fi
 trap - ERR
 echo
 echo "${green}${bold}Fertig!${reset} Kiesel OS Web ist installiert."

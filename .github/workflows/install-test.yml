@@ -30,7 +30,7 @@ jobs:
         run: |
           pacman -Syu --noconfirm --needed git arch-install-scripts gptfdisk dosfstools btrfs-progs \
             parted util-linux curl base-devel python imagemagick qemu-system-x86 edk2-ovmf \
-            jq snapper grub efibootmgr flatpak
+            jq snapper grub efibootmgr flatpak psmisc
       - uses: actions/checkout@v4
       - name: Installieren, prüfen, zurücksetzen, starten
         run: bash web/test/install-test.sh

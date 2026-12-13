@@ -29,7 +29,7 @@ echo "Festplatte: $LOOP"
 
 step "Installation (ohne Rückfragen)"
 KIESEL_AUTO=1 DISK=$LOOP KIESEL_HOST=kieseltest KIESEL_USER=tim KIESEL_NAME="Tim Test" \
-    KIESEL_PASS=kiesel KIESEL_SKIP_FLATPAK_APPS=1 kiesel-install
+    KIESEL_PASS=kiesel KIESEL_SKIP_FLATPAK_APPS=1 KIESEL_NO_NVRAM=1 kiesel-install
 
 step "Prüfen: Btrfs, fstab, Snapper, GRUB"
 M=/mnt/pruef
