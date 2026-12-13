@@ -67,5 +67,4 @@ hl.animation({ leaf = "workspaces", enabled = true, speed = 4.5, bezier = "empha
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 4, bezier = "emphasizedDecel", style = "slidefadevert 12%" })
 hl.animation({ leaf = "border", enabled = true, speed = 3, bezier = "standard" })
 
--- Wischgesten wie am Handy: drei Finger seitlich wechselt den Arbeitsbereich
-hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
+-- Wischgesten: drei Finger seitlich wechselt den Arbeitsbereich (steht in dms/binds.lua)

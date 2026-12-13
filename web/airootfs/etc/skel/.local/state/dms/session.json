@@ -49,6 +49,15 @@
         "width": 340,
         "height": 200
       }
+    },
+    "lock_kiesel_logo": {
+      "_synced": {
+        "x": 0,
+        "y": 0.05,
+        "anchorX": "center",
+        "width": 170,
+        "height": 190
+      }
     }
   }
 }

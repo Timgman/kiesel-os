@@ -44,22 +44,8 @@ session["wallpaperPath"] = wallpaper
 session["desktopWidgetInstancePositions"] = positions
 os.makedirs(f"{home}/.config/dms", exist_ok=True)
 os.makedirs(f"{home}/.local/state/dms", exist_ok=True)
-# Sperrbildschirm: Standard-Widgets der Shell plus Kiesel-Logo
-common = {"displayPreferences": ["all"], "syncPositionAcrossScreens": True}
-tint = {"colorMode": "default", "customColor": "#ffffff"}
-def lw(i, t, en, cfg):
-    c = dict(common); c.update(cfg); return {"id": i, "widgetType": t, "enabled": en, "config": c}
-settings["lockScreenWidgetInstances"] = [
-    lw("lock_clock", "desktopClock", True, dict(style="expressive", transparency=0, weight=0, twoTone=True, showDate=False,
-        showDigitalSeconds=False, showAnalogNumbers=False, showAnalogSeconds=True, autoPosition=True, **tint)),
-    lw("lock_date", "lockDate", False, dict(format="short", **tint)),
-    lw("lock_auth", "lockAuth", True, dict(style="expressive", profileVisibility="always", passwordVisibility="always")),
-    lw("lock_notifications", "lockNotifications", True, dict(mode=2)),
-    lw("lock_status", "lockStatus", True, dict(showMediaPlayer=True, showWeather=True, background=False)),
-    lw("lock_power", "lockPower", False, dict(shape="round")),
-    lw("lock_kiesel_logo", "kieselLogo", True, dict(caption="Kiesel OS", logoShape="cookie12", backgroundOpacity=0)),
-]
-session["desktopWidgetInstancePositions"]["lock_kiesel_logo"] = {"_synced": {"x": 0, "y": 0.05, "anchorX": "center", "width": 170, "height": 190}}
+# Sperrbildschirm (mit Kiesel-Logo) kommt aus den Voreinstellungen
+session["desktopWidgetInstancePositions"].update({k: v for k, v in json.load(open(f"{skel}/.local/state/dms/session.json"))["desktopWidgetInstancePositions"].items() if k.startswith("lock_")})
 
 # Willkommens- und Neuigkeiten-Fenster der Shell überspringen
 for marker in (".firstlaunch", ".changelog-2.1", ".changelog-2.2"):

@@ -55,7 +55,9 @@ jobs:
           pacman -S --noconfirm --needed hyprland
           id hyprtest >/dev/null 2>&1 || useradd -m hyprtest
           cp -a web/airootfs/etc/skel/.config /home/hyprtest/ && chown -R hyprtest /home/hyprtest
-          runuser -u hyprtest -- env XDG_RUNTIME_DIR=/tmp Hyprland --verify-config 2>&1 | tail -40
+          runuser -u hyprtest -- env XDG_RUNTIME_DIR=/tmp Hyprland --verify-config > /tmp/hypr-check.txt 2>&1 || true
+          sed -n '/Config parsing result/,$p' /tmp/hypr-check.txt
+          if grep -q "Lua error" /tmp/hypr-check.txt; then echo "Fehler in der Hyprland-Konfiguration"; exit 1; fi
       - name: Shell starten und Bildschirmfotos machen
         run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
       - uses: actions/upload-artifact@v4
