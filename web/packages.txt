@@ -65,6 +65,7 @@ accountsservice
 polkit
 gnome-keyring
 greetd
+greetd-agreety
 adw-gtk-theme
 khal
 jq

@@ -9,6 +9,7 @@ on:
       - "web/packages.txt"
       - "web/aur.txt"
       - "web/build-aur.sh"
+      - "web/airootfs/etc/skel/.config/hypr/**"
       - "web/airootfs/etc/skel/.local/state/dms/**"
       - ".github/workflows/shell-test.yml"
 
@@ -49,6 +50,12 @@ jobs:
           paru --version
           dms-greeter --help 2>&1 | head -30 || true
           pacman -Ql dux-greeter-bin | head -30
+      - name: Hyprland-Konfiguration prüfen
+        run: |
+          pacman -S --noconfirm --needed hyprland
+          id hyprtest >/dev/null 2>&1 || useradd -m hyprtest
+          cp -a web/airootfs/etc/skel/.config /home/hyprtest/ && chown -R hyprtest /home/hyprtest
+          runuser -u hyprtest -- env XDG_RUNTIME_DIR=/tmp Hyprland --verify-config 2>&1 | tail -40
       - name: Shell starten und Bildschirmfotos machen
         run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
       - uses: actions/upload-artifact@v4

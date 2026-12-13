@@ -70,6 +70,12 @@ run_round() { # Name, Farbvariante
             dms ipc call settings close >/dev/null 2>&1
             dms ipc call control-center open >/dev/null 2>&1 || dms ipc call control-center toggle >/dev/null 2>&1; sleep 4
             grim "$OUT/schnelleinstellungen.png"
+            dms ipc call control-center close >/dev/null 2>&1 || dms ipc call control-center toggle >/dev/null 2>&1; sleep 2
+            dms ipc call launcher open >/dev/null 2>&1 || dms ipc call launcher toggle >/dev/null 2>&1; sleep 4
+            grim "$OUT/launcher.png"
+            dms ipc call launcher close >/dev/null 2>&1 || dms ipc call launcher toggle >/dev/null 2>&1; sleep 2
+            dms ipc call lock demo >/dev/null 2>&1; sleep 5
+            grim "$OUT/sperrbildschirm.png"
         fi
         dms kill >/dev/null 2>&1; pkill -x qs; pkill -x quickshell; true
         sleep 2

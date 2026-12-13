@@ -18,5 +18,6 @@ for pkg in "${AUR[@]}"; do
         PKGDEST='$DEST' makepkg -s --noconfirm --needed
     " || { echo "Fehler: AUR-Paket $pkg ließ sich nicht bauen." >&2; exit 1; }
 done
+rm -f "$DEST"/*-debug-*.pkg.tar.zst
 repo-add -q "$DEST/kiesel-aur.db.tar.gz" "$DEST"/*.pkg.tar.zst
 ls -lh "$DEST"
