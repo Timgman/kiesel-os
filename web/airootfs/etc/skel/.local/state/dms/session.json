@@ -1,0 +1,54 @@
+{
+  "wallpaperPath": "/usr/share/backgrounds/kiesel/wald.png",
+  "isLightMode": false,
+  "barPinnedApps": [
+    "chromium",
+    "org.gnome.Nautilus",
+    "kiesel-web-youtube",
+    "io.github.kolunmi.Bazaar",
+    "org.gnome.Settings",
+    "org.gnome.Console"
+  ],
+  "desktopWidgetInstancePositions": {
+    "dw_kiesel_start_0": {
+      "_synced": {
+        "x": 0.03,
+        "y": 0.05,
+        "width": 520,
+        "height": 110
+      }
+    },
+    "dw_kiesel_start_1": {
+      "_synced": {
+        "x": 0.03,
+        "y": 0.18,
+        "width": 260,
+        "height": 280
+      }
+    },
+    "dw_kiesel_start_2": {
+      "_synced": {
+        "x": 0.7,
+        "y": 0.05,
+        "width": 400,
+        "height": 180
+      }
+    },
+    "dw_kiesel_start_3": {
+      "_synced": {
+        "x": 0.7,
+        "y": 0.25,
+        "width": 320,
+        "height": 320
+      }
+    },
+    "dw_kiesel_start_4": {
+      "_synced": {
+        "x": 0.7,
+        "y": 0.58,
+        "width": 340,
+        "height": 200
+      }
+    }
+  }
+}

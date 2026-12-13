@@ -5,6 +5,8 @@ on:
   push:
     paths:
       - "web/shell/**"
+      - "web/airootfs/etc/skel/.config/dms/**"
+      - "web/airootfs/etc/skel/.local/state/dms/**"
       - ".github/workflows/shell-test.yml"
 
 concurrency:

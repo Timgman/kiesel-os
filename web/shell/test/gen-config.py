@@ -21,6 +21,7 @@ layout = [
     ("kieselPhoto",     1550, 360, 240, 240),
     ("kieselSystem",     820, 580, 360, 160),
     ("kieselSliders",   1200, 580, 360, 150),
+    ("kieselLogo",        40, 650, 200, 220),
 ]
 instances, positions = [], {}
 for i, (pid, x, y, w, h) in enumerate(layout):
@@ -33,18 +34,14 @@ for i, (pid, x, y, w, h) in enumerate(layout):
     instances.append({"id": iid, "widgetType": pid, "name": pid, "enabled": True, "config": cfg})
     positions[iid] = {"_synced": {"x": x / 1920, "y": y / 1080, "width": w, "height": h}}
 
-settings = {
-    "currentThemeName": "dynamic",
-    "matugenScheme": "scheme-tonal-spot",
-    "desktopWidgetInstances": instances,
-    "weatherEnabled": True,
-    "useAutoLocation": True,
-}
-session = {
-    "wallpaperPath": wallpaper,
-    "isLightMode": False,
-    "desktopWidgetInstancePositions": positions,
-}
+# Grundlage: die Kiesel-Voreinstellungen aus dem ISO
+skel = os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../airootfs/etc/skel")
+settings = json.load(open(f"{skel}/.config/dms/settings.json"))
+session = json.load(open(f"{skel}/.local/state/dms/session.json"))
+settings["desktopWidgetInstances"] = instances
+settings["iconThemeDark"] = settings["iconThemeLight"] = "Papirus-Dark"
+session["wallpaperPath"] = wallpaper
+session["desktopWidgetInstancePositions"] = positions
 os.makedirs(f"{home}/.config/dms", exist_ok=True)
 os.makedirs(f"{home}/.local/state/dms", exist_ok=True)
 json.dump(settings, open(f"{home}/.config/dms/settings.json", "w"), indent=2)

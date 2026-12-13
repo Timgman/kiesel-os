@@ -10,6 +10,9 @@ mkdir -p "$OUT"
 # Als root: Plugins installieren, dann als normaler Benutzer weitermachen (sway mag kein root)
 if [ "$(id -u)" = 0 ]; then
     bash "$repo/web/shell/install-plugins.sh" /etc/xdg/quickshell/dms-plugins
+    install -Dm644 "$repo/web/airootfs/usr/share/icons/hicolor/scalable/apps/kiesel-logo.svg" /usr/share/icons/hicolor/scalable/apps/kiesel-logo.svg
+    # sway hat Datei-Capabilities, die im Container nicht erlaubt sind
+    setcap -r "$(command -v sway)" 2>/dev/null || true
     id tester >/dev/null 2>&1 || useradd -m tester
     chmod -R a+rwX "$OUT"
     chmod -R a+rX "$repo"

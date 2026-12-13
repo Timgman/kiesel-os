@@ -1,0 +1,156 @@
+{
+  "currentThemeName": "dynamic",
+  "matugenScheme": "scheme-tonal-spot",
+  "interfaceStyle": "expressive",
+  "density": "comfortable",
+  "fontFamily": "Google Sans Flex",
+  "displayFontFamily": "Google Sans Flex",
+  "launcherStyle": "full",
+  "clockFormat": "auto",
+  "firstDayOfWeek": 1,
+  "weatherEnabled": true,
+  "useAutoLocation": true,
+  "iconThemeDark": "Kiesel",
+  "iconThemeLight": "Kiesel",
+  "barConfigs": [
+    {
+      "id": "default",
+      "name": "Ablage",
+      "enabled": true,
+      "position": 1,
+      "screenPreferences": [
+        "all"
+      ],
+      "showOnLastDisplay": true,
+      "leftWidgets": [
+        "launcherButton"
+      ],
+      "centerWidgets": [
+        "appsDock"
+      ],
+      "rightWidgets": [
+        "systemTray",
+        "music",
+        "notificationButton",
+        "controlCenterButton",
+        "battery",
+        "clock"
+      ],
+      "spacing": 6,
+      "innerPadding": 6,
+      "barInsetPadding": -1,
+      "barLengthPadding": 0,
+      "barLengthMode": "full",
+      "barLengthPercent": 80,
+      "bottomGap": 0,
+      "attachToScreenEdge": true,
+      "followInterfaceStyle": true,
+      "transparency": 0.85,
+      "surfaceColor": "default",
+      "surfaceCustomColor": "#6750A4",
+      "widgetFollowInterfaceStyle": true,
+      "widgetTransparency": 1.0,
+      "squareCorners": true,
+      "noBackground": false,
+      "widgetStyle": "pills",
+      "maximizeWidgetIcons": false,
+      "maximizeWidgetText": false,
+      "widgetPadding": 10,
+      "batteryColorMode": "theme",
+      "gothCornersEnabled": false,
+      "gothCornerRadiusOverride": false,
+      "gothCornerRadiusValue": 12,
+      "borderEnabled": false,
+      "borderColor": "surfaceText",
+      "borderOpacity": 1.0,
+      "borderThickness": 1,
+      "widgetOutlineEnabled": false,
+      "widgetOutlineColor": "primary",
+      "widgetOutlineOpacity": 1.0,
+      "widgetOutlineThickness": 1,
+      "fontScale": 1.05,
+      "iconScale": 1.15,
+      "autoHide": false,
+      "autoHideStrict": false,
+      "autoHideDelay": 250,
+      "showOnWindowsOpen": false,
+      "openOnOverview": false,
+      "visible": true,
+      "popupGapsAuto": true,
+      "popupGapsManual": 4,
+      "maximizeDetection": true,
+      "useOverlayLayer": false,
+      "hideOnFullscreen": true,
+      "scrollEnabled": true,
+      "scrollXBehavior": "focusWindow",
+      "scrollYBehavior": "workspace",
+      "middleClickAction": "none",
+      "rightClickAction": "none",
+      "clickActionFollowMouse": false,
+      "shadowIntensity": 0,
+      "shadowOpacity": 60,
+      "shadowColorMode": "default",
+      "shadowCustomColor": "#000000",
+      "shadowDirectionMode": "inherit",
+      "shadowDirection": "top",
+      "clickThrough": false,
+      "hoverPopouts": false,
+      "hoverPopoutDelay": 150
+    }
+  ],
+  "desktopWidgetInstances": [
+    {
+      "id": "dw_kiesel_start_0",
+      "widgetType": "kieselGlance",
+      "name": "kieselGlance",
+      "enabled": true,
+      "config": {
+        "syncPositionAcrossScreens": true,
+        "variant": "surface",
+        "shape": "pill",
+        "backgroundOpacity": 0
+      }
+    },
+    {
+      "id": "dw_kiesel_start_1",
+      "widgetType": "kieselClock",
+      "name": "kieselClock",
+      "enabled": true,
+      "config": {
+        "syncPositionAcrossScreens": true,
+        "clockStyle": "stacked",
+        "backgroundOpacity": 0
+      }
+    },
+    {
+      "id": "dw_kiesel_start_2",
+      "widgetType": "kieselMedia",
+      "name": "kieselMedia",
+      "enabled": true,
+      "config": {
+        "syncPositionAcrossScreens": true,
+        "variant": "tertiary"
+      }
+    },
+    {
+      "id": "dw_kiesel_start_3",
+      "widgetType": "kieselCalendar",
+      "name": "kieselCalendar",
+      "enabled": true,
+      "config": {
+        "syncPositionAcrossScreens": true,
+        "variant": "primary"
+      }
+    },
+    {
+      "id": "dw_kiesel_start_4",
+      "widgetType": "kieselWeather",
+      "name": "kieselWeather",
+      "enabled": true,
+      "config": {
+        "syncPositionAcrossScreens": true,
+        "variant": "secondary"
+      }
+    }
+  ]
+}
