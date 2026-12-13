@@ -11,6 +11,9 @@ mkdir -p "$OUT"
 if [ "$(id -u)" = 0 ]; then
     bash "$repo/web/shell/install-plugins.sh" /etc/xdg/quickshell/dms-plugins
     install -Dm644 "$repo/web/airootfs/usr/share/icons/hicolor/scalable/apps/kiesel-logo.svg" /usr/share/icons/hicolor/scalable/apps/kiesel-logo.svg
+    install -Dm755 "$repo/web/airootfs/usr/local/bin/kiesel-handy" /usr/local/bin/kiesel-handy
+    mkdir -p /usr/share/backgrounds/kiesel
+    cp "$repo"/profile/airootfs/usr/share/backgrounds/kiesel/*.png /usr/share/backgrounds/kiesel/
     # sway hat Datei-Capabilities, die im Container nicht erlaubt sind
     setcap -r "$(command -v sway)" 2>/dev/null || true
     id tester >/dev/null 2>&1 || useradd -m tester
@@ -74,6 +77,20 @@ run_round() { # Name, Farbvariante
             dms ipc call launcher open >/dev/null 2>&1 || dms ipc call launcher toggle >/dev/null 2>&1; sleep 4
             grim "$OUT/launcher.png"
             dms ipc call launcher close >/dev/null 2>&1 || dms ipc call launcher toggle >/dev/null 2>&1; sleep 2
+            # Willkommen: einige Seiten
+            for p in 0 1 2 3 4 5 6; do
+                dms ipc call kiesel-welcome page $p >"$OUT/welcome-ipc-$p.txt" 2>&1; sleep 3
+                grim "$OUT/willkommen-$p.png"
+            done
+            dms ipc call kiesel-welcome close >/dev/null 2>&1; sleep 2
+            # Design-Vorlagen ausprobieren
+            for v in kompakt verspielt chromeos; do
+                dms ipc call kiesel-welcome preset $v >"$OUT/preset-$v.txt" 2>&1; sleep 8
+                grim "$OUT/vorlage-$v.png"
+            done
+            dms ipc call kiesel-welcome preset pixel >/dev/null 2>&1; sleep 3
+            python3 -c "import json;d=json.load(open(\"$HOME/.config/dms/settings.json\"));b=d[\"barConfigs\"][0];print(\"Vorlage zurück:\",d.get(\"interfaceStyle\"),d.get(\"density\"),b[\"position\"],b[\"leftWidgets\"])"
+            cat "$HOME/.config/hypr/dms/layout.lua" 2>/dev/null | head -20
             dms ipc call lock demo >/dev/null 2>&1; sleep 5
             grim "$OUT/sperrbildschirm.png"
         fi
@@ -86,6 +103,8 @@ run_round() { # Name, Farbvariante
 run_round desktop "" || { [ $? = 3 ] && [ "${RENDER:-gl}" != software ] && export RENDER=software WLR_RENDERER=pixman QT_QUICK_BACKEND=software && echo "Nutze Software-Zeichnen" && run_round desktop ""; }
 run_round neutral surface
 run_round kraeftig strong
+
+echo "---- IPC-Antworten ----"; for f in "$OUT"/welcome-ipc-*.txt "$OUT"/preset-*.txt; do [ -f "$f" ] && echo "$(basename "$f"): $(cat "$f")"; done
 
 # Bilder als JPEG in das Protokoll schreiben (zum Ansehen ohne Artefakt-Download)
 for f in "$OUT"/*.png; do

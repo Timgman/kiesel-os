@@ -69,6 +69,7 @@ W = {
  "kieselPhoto": sel("photoShape", "Form", shapeopts(["cookie12","cookie9","flower","sunny","clover4","puffy","heart","gem","circle","rounded","pill"]), "cookie12") + string("folder", "Ordner", "", "~/Bilder", "Leer lassen für deinen Bilder-Ordner") + slider("intervalMin", "Bild wechseln alle", 10, 1, 120, " min"),
  "kieselGlance": common("surface", "pill", 0) + tog("showWeather", "Wetter anzeigen", True) + tog("showEvent", "Nächsten Termin anzeigen", True),
  "kieselSystem": common("surface"),
+ "kieselPhone": common("primary"),
  "kieselSliders": common("surface") + tog("showBrightness", "Helligkeit anzeigen", True),
  "kieselLogo": string("caption", "Text unter dem Logo", "Kiesel OS", "Kiesel OS", "Leer lassen für nur das Logo")
                + string("image", "Eigenes Logo oder Bild", "", "~/Bilder/logo.png", "Leer lassen für das Kiesel-Logo")

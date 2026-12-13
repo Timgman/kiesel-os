@@ -1,0 +1,134 @@
+#!/usr/bin/env bash
+# kiesel-zuruecksetzen – Sicherungspunkte des Systems ansehen, anlegen und das System
+# auf einen früheren Stand zurücksetzen (Btrfs + Snapper).
+#
+#   kiesel-zuruecksetzen              grafische Oberfläche
+#   kiesel-zuruecksetzen --list       Sicherungspunkte als Text
+#   kiesel-zuruecksetzen --create "Beschreibung"
+#   kiesel-zuruecksetzen --restore N  (als root) System auf Stand N setzen, danach neu starten
+#   kiesel-zuruecksetzen --cleanup    (als root) beim Zurücksetzen aufgehobene alte Stände löschen
+#
+# Deine eigenen Dateien (/home) bleiben beim Zurücksetzen immer unverändert.
+# Startet der Rechner nach einem Update gar nicht mehr: im Startmenü (GRUB)
+# „Kiesel OS snapshots“ wählen, einen Stand vor dem Update starten und dort
+# „Zurücksetzen“ öffnen.
+set -Eeuo pipefail
+
+TITLE="Zurücksetzen"
+ICON=kiesel-zuruecksetzen
+LABEL=kiesel-root
+
+die() {
+    if [[ -n ${WAYLAND_DISPLAY:-} ]] && command -v zenity >/dev/null && [[ ${NOGUI:-0} != 1 ]]; then
+        zenity --error --title="$TITLE" --text="$*" --width=420 2>/dev/null || true
+    fi
+    echo "Fehler: $*" >&2; exit 1
+}
+
+have_snapper() { command -v snapper >/dev/null && [[ -f /etc/snapper/configs/root ]]; }
+
+list_json() {
+    local nd=(); [[ $EUID -eq 0 ]] && nd=(--no-dbus)
+    snapper "${nd[@]}" --jsonout -c root list --disable-used-space 2>/dev/null
+}
+
+list_rows() {  # Nummer \t Datum \t Art \t Beschreibung  (neueste zuerst, ohne Stand 0)
+    list_json | jq -r '.root[] | select(.number != 0)
+        | [ (.number|tostring), (.date|.[0:16]),
+            (if .type == "pre" then "vor Update" elif .type == "post" then "nach Update" else "manuell" end),
+            (.description // "" | if . == "" then "–" else . end) ] | @tsv' | sort -t$'\t' -k1,1nr
+}
+
+mount_top() {
+    local dev top
+    dev=$(blkid -L "$LABEL" 2>/dev/null) || dev=$(findmnt -no SOURCE /home | sed 's/\[.*//')
+    [[ -b $dev ]] || die "Die Systempartition wurde nicht gefunden."
+    top=$(mktemp -d /run/kiesel-top.XXXX)
+    mount -o subvolid=5 "$dev" "$top"
+    echo "$top"
+}
+
+restore() {
+    local n=$1 top stamp
+    [[ $EUID -eq 0 ]] || die "--restore braucht Administratorrechte."
+    [[ $n =~ ^[0-9]+$ && $n != 0 ]] || die "Ungültige Nummer: $n"
+    top=$(mount_top)
+    trap 'umount "$top" 2>/dev/null; rmdir "$top" 2>/dev/null' EXIT
+    [[ -d $top/@snapshots/$n/snapshot ]] || die "Sicherungspunkt $n gibt es nicht."
+    [[ -d $top/@ ]] || die "Der Systembereich @ fehlt."
+    stamp=$(date +%Y%m%d-%H%M%S)
+    # Den jetzigen Stand nicht löschen, sondern aufheben (Platz gibt --cleanup frei)
+    mv "$top/@" "$top/@alt-$stamp"
+    if ! btrfs subvolume snapshot "$top/@snapshots/$n/snapshot" "$top/@" >/dev/null; then
+        mv "$top/@alt-$stamp" "$top/@"
+        die "Zurücksetzen fehlgeschlagen, es wurde nichts verändert."
+    fi
+    echo "Stand $n ist eingestellt. Der vorherige Stand liegt als @alt-$stamp bereit."
+    echo "Bitte jetzt neu starten."
+}
+
+cleanup() {
+    local top sv n=0
+    [[ $EUID -eq 0 ]] || die "--cleanup braucht Administratorrechte."
+    top=$(mount_top)
+    trap 'umount "$top" 2>/dev/null; rmdir "$top" 2>/dev/null' EXIT
+    shopt -s nullglob
+    for sv in "$top"/@alt-*; do
+        btrfs subvolume delete -R "$sv" >/dev/null && n=$((n + 1))
+    done
+    echo "$n alte Stände gelöscht."
+}
+
+gui() {
+    command -v zenity >/dev/null || die "zenity fehlt."
+    have_snapper || die "Sicherungspunkte gibt es erst im installierten System (nicht im Live-System)."
+
+    local action
+    action=$(zenity --list --title="$TITLE" --width=520 --height=330 \
+        --text="Vor jedem Update merkt sich Kiesel OS automatisch den alten Stand.\nDeine eigenen Dateien bleiben beim Zurücksetzen immer erhalten." \
+        --column=Aktion --column="" --hide-column=1 --print-column=1 \
+        restore "Auf einen früheren Stand zurücksetzen" \
+        create  "Jetzt einen Sicherungspunkt anlegen" \
+        cleanup "Aufgehobene alte Stände löschen (Platz freigeben)" 2>/dev/null) || exit 0
+
+    case $action in
+    create)
+        local desc
+        desc=$(zenity --entry --title="$TITLE" --text="Name für den Sicherungspunkt:" \
+            --entry-text="Vor meiner Änderung" 2>/dev/null) || exit 0
+        pkexec snapper -c root create -t single -c important -d "$desc" \
+            && notify-send -a "Kiesel OS" -i "$ICON" "Sicherungspunkt angelegt" "$desc" ;;
+    cleanup)
+        zenity --question --title="$TITLE" --width=420 \
+            --text="Alle beim Zurücksetzen aufgehobenen alten Stände löschen?" 2>/dev/null || exit 0
+        local out
+        out=$(pkexec "$0" --cleanup 2>&1) || die "$out"
+        notify-send -a "Kiesel OS" -i "$ICON" "Aufgeräumt" "$out" ;;
+    restore)
+        local rows n
+        mapfile -t rows < <(list_rows)
+        [[ ${#rows[@]} -gt 0 ]] || die "Es gibt noch keine Sicherungspunkte."
+        n=$(printf '%s\n' "${rows[@]}" | tr '\t' '\n' | zenity --list --title="$TITLE" \
+            --width=720 --height=480 --text="Auf welchen Stand soll das System zurück?" \
+            --column=Nr --column=Datum --column=Art --column=Beschreibung 2>/dev/null) || exit 0
+        n=${n%%|*}
+        [[ -n $n ]] || exit 0
+        zenity --question --title="$TITLE" --width=460 --ok-label="Zurücksetzen" --cancel-label="Abbrechen" \
+            --text="Das System wird auf Stand $n zurückgesetzt und danach neu gestartet.\n\nDeine Dateien in deinem Ordner bleiben erhalten. Programme und Einstellungen des Systems sind danach wie zu diesem Zeitpunkt." 2>/dev/null || exit 0
+        local out
+        out=$(pkexec "$0" --restore "$n" 2>&1) || die "$out"
+        if zenity --question --title="$TITLE" --width=420 --ok-label="Jetzt neu starten" \
+            --cancel-label="Später" --text="Fertig. Neu starten, um den alten Stand zu benutzen?" 2>/dev/null; then
+            systemctl reboot
+        fi ;;
+    esac
+}
+
+case ${1:-} in
+--list)    have_snapper || die "Keine Sicherungspunkte eingerichtet."; NOGUI=1 list_rows ;;
+--create)  NOGUI=1; exec snapper -c root create -t single -c important -d "${2:-Manuell}" ;;
+--restore) NOGUI=1 restore "${2:-}" ;;
+--cleanup) NOGUI=1 cleanup ;;
+"")        gui ;;
+*)         echo "Unbekannte Option: $1" >&2; exit 2 ;;
+esac

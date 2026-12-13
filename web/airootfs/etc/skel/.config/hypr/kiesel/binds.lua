@@ -51,3 +51,18 @@ hl.bind("ALT + SHIFT + M", hl.dsp.exec_cmd("nautilus --new-window"))
 hl.bind("ALT + SHIFT + S", hl.dsp.exec_cmd("dms ipc call control-center toggle"))
 -- Browser: Super+B
 hl.bind("SUPER + B", hl.dsp.exec_cmd("chromium"))
+
+-- Alle Tastenkürzel anzeigen: Strg+Alt+/ (wie ChromeOS)
+hl.bind("CTRL + ALT + slash", hl.dsp.exec_cmd("dms ipc call keybinds toggle hyprland"))
+-- Bildschirmfoto wie ChromeOS: Strg+Umschalt+F5 Bereich, Strg+F5 ganzer Bildschirm
+-- (F5 = Taste „Fenster anzeigen“); die Druck-Taste geht auch (siehe dms/binds.lua)
+hl.bind("CTRL + SHIFT + F5", hl.dsp.exec_cmd("dms screenshot"))
+hl.bind("CTRL + F5", hl.dsp.exec_cmd("dms screenshot full"))
+-- Willkommen (Einrichtung und Tour) wieder öffnen
+hl.bind("SUPER + F1", hl.dsp.exec_cmd("dms ipc call kiesel-welcome open"))
+
+-- Touchpad-Gesten wie bei ChromeOS (3 Finger zur Seite wechselt die Arbeitsfläche, siehe dms/binds.lua)
+hl.gesture({ fingers = 3, direction = "up", action = function() hl.exec_cmd("dms ipc call hypr toggleOverview") end })
+hl.gesture({ fingers = 3, direction = "down", action = function() hl.exec_cmd("dms ipc call hypr closeOverview") end })
+hl.gesture({ fingers = 4, direction = "up", action = function() hl.exec_cmd("dms ipc call launcher open") end })
+hl.gesture({ fingers = 4, direction = "down", action = function() hl.exec_cmd("dms ipc call launcher close") end })

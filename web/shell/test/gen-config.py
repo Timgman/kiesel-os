@@ -22,6 +22,7 @@ layout = [
     ("kieselSystem",     820, 580, 360, 160),
     ("kieselSliders",   1200, 580, 360, 150),
     ("kieselLogo",        40, 650, 200, 220),
+    ("kieselPhone",     1580, 640, 320, 170),
 ]
 instances, positions = [], {}
 for i, (pid, x, y, w, h) in enumerate(layout):
@@ -51,5 +52,7 @@ session["desktopWidgetInstancePositions"].update({k: v for k, v in json.load(ope
 for marker in (".firstlaunch", ".changelog-2.1", ".changelog-2.2"):
     open(f"{home}/.config/dms/{marker}", "w").close()
 json.dump(settings, open(f"{home}/.config/dms/settings.json", "w"), indent=2)
+# Willkommen nicht von selbst öffnen (der Test öffnet es gezielt)
+json.dump({"kieselWelcome": {"enabled": True, "done": True}}, open(f"{home}/.config/dms/plugin_settings.json", "w"), indent=2)
 json.dump(session, open(f"{home}/.local/state/dms/session.json", "w"), indent=2)
 print("Konfiguration geschrieben")

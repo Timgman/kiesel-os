@@ -13,6 +13,11 @@ if command -v dms-greeter >/dev/null && id -nG | grep -qw greeter; then
     ( sleep 15; dms-greeter sync --profile >/dev/null 2>&1 ) &
 fi
 
+# Handy-Verbindung (KDE Connect) im Hintergrund bereithalten
+if [[ -x /usr/lib/kdeconnectd ]] && ! busctl --user status org.kde.kdeconnect >/dev/null 2>&1; then
+    setsid -f /usr/lib/kdeconnectd >/dev/null 2>&1
+fi
+
 # Gear Lever (AppImages) nachinstallieren, falls es noch fehlt – sobald Internet da ist
 if command -v flatpak >/dev/null && ! flatpak info it.mijorus.gearlever >/dev/null 2>&1; then
     ( command -v nm-online >/dev/null && nm-online -q -t 120

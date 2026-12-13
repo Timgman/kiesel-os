@@ -36,7 +36,7 @@
 </header>
 <nav>
   <a href="#apps">Apps installieren</a><a href="#aussehen">Aussehen anpassen</a><a href="#widgets">Widgets</a>
-  <a href="#fenster">Fenster &amp; Tasten</a><a href="#system">System aktuell halten</a><a href="#probleme">Wenn etwas hakt</a>
+  <a href="#fenster">Fenster &amp; Tasten</a><a href="#handy">Handy</a><a href="#drucker">Drucker</a><a href="#system">Updates &amp; Zurücksetzen</a><a href="#probleme">Wenn etwas hakt</a>
 </nav>
 <main>
 <section id="apps">
@@ -64,6 +64,7 @@
 
 <section id="aussehen">
   <h2>Aussehen anpassen</h2>
+  <p><b>Schnell ein ganz anderes Aussehen:</b> In der App „Willkommen“ (Launcher, oder <kbd>Super</kbd> + <kbd>F1</kbd>) gibt es Design-Vorlagen: <b>Pixel</b>, <b>ChromeOS</b>, <b>Kompakt</b> und <b>Verspielt</b>. Eine Vorlage stellt Leiste, Ecken, Abstände und Farbstil auf einmal ein, danach kannst du alles einzeln weiter ändern.</p>
   <p>Fast alles stellst du in den <b>Einstellungen</b> ein: <kbd>Super</kbd> + <kbd>,</kbd> oder in den Schnelleinstellungen unten rechts auf das Zahnrad.</p>
   <div class="grid">
     <div class="tile"><b>Hintergrundbild &amp; Farben</b>Bild wählen, die Farben passen sich automatisch an (Material You). Farbstil, Hell/Dunkel und Kontrast gibt es hier auch.</div>
@@ -79,7 +80,7 @@
 
 <section id="widgets">
   <h2>Widgets</h2>
-  <p>Rechtsklick auf den Desktop oder Einstellungen → <b>Desktop-Widgets</b> → „Hinzufügen“. Die Kiesel-Widgets: Uhr, Auf einen Blick, Wetter, Kalender, Medien, Bluetooth, Kopfhörer-Akku, Akku, Schnellschalter, Lautstärke &amp; Helligkeit, Aufgaben, Timer, Foto, System, Logo.</p>
+  <p>Rechtsklick auf den Desktop oder Einstellungen → <b>Desktop-Widgets</b> → „Hinzufügen“. Die Kiesel-Widgets: Uhr, Auf einen Blick, Wetter, Kalender, Medien, Bluetooth, Kopfhörer-Akku, Akku, Schnellschalter, Lautstärke &amp; Helligkeit, Aufgaben, Timer, Foto, System, Handy, Logo.</p>
   <p>Jedes Widget hat eigene Einstellungen: <b>Farbe</b>, <b>Form</b> (z. B. Keks, Blüte, Pille), <b>Deckkraft</b> und Extras wie den Uhr-Stil. Verschieben und Größe ändern geht im Bearbeiten-Modus.</p>
 </section>
 
@@ -96,15 +97,45 @@
     <tr><td><kbd>Super</kbd> + <kbd>A</kbd></td><td>Schnelleinstellungen</td></tr>
     <tr><td><kbd>Super</kbd> + <kbd>B</kbd> / <kbd>T</kbd></td><td>Browser / Terminal</td></tr>
     <tr><td><kbd>Super</kbd> + <kbd>Alt</kbd> + <kbd>L</kbd></td><td>Bildschirm sperren</td></tr>
-    <tr><td><kbd>Druck</kbd></td><td>Bildschirmfoto</td></tr>
-    <tr><td><kbd>Super</kbd> + <kbd>Shift</kbd> + <kbd>/</kbd></td><td>alle Tastenkürzel anzeigen</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>Umschalt</kbd> + <kbd>F5</kbd> oder <kbd>Druck</kbd></td><td>Bildschirmfoto (Bereich auswählen)</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>F5</kbd></td><td>Bildschirmfoto vom ganzen Bildschirm</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>V</kbd></td><td>Zwischenablage-Verlauf</td></tr>
+    <tr><td><kbd>Strg</kbd> + <kbd>Alt</kbd> + <kbd>/</kbd></td><td>alle Tastenkürzel anzeigen</td></tr>
+    <tr><td><kbd>Super</kbd> + <kbd>F1</kbd></td><td>Willkommen (Einrichtung und Tour) öffnen</td></tr>
+  </table>
+  <h3>Touchpad-Gesten</h3>
+  <table>
+    <tr><td>3 Finger nach oben / unten</td><td>Übersicht aller Fenster öffnen / schließen</td></tr>
+    <tr><td>3 Finger zur Seite</td><td>Arbeitsfläche wechseln</td></tr>
+    <tr><td>4 Finger nach oben / unten</td><td>Launcher öffnen / schließen</td></tr>
   </table>
   <p>Eigene Tastenkürzel: Einstellungen → Tastenkürzel, oder in <code>~/.config/hypr/dms/binds-user.lua</code>.</p>
 </section>
 
+<section id="handy">
+  <h2>Handy verbinden</h2>
+  <p>Installiere auf deinem Handy die App <b>KDE Connect</b> (Play Store oder F-Droid). Öffne am Laptop „KDE Connect“ (oder im Handy-Widget „Einrichten“), wähle dein Handy und bestätige die Kopplung auf beiden Geräten. Beide müssen im selben WLAN sein.</p>
+  <div class="grid">
+    <div class="tile"><b>Benachrichtigungen</b>Nachrichten vom Handy erscheinen am Laptop, du kannst direkt antworten.</div>
+    <div class="tile"><b>Dateien &amp; Zwischenablage</b>Dateien hin und her schicken, kopierter Text landet auf dem anderen Gerät.</div>
+    <div class="tile"><b>Handy-Widget</b>Akkustand, „Klingeln lassen“ zum Wiederfinden und „Datei senden“.</div>
+  </div>
+</section>
+
+<section id="drucker">
+  <h2>Drucker</h2>
+  <p>Die meisten WLAN- und USB-Drucker funktionieren ohne Treiber: einfach einschalten und im Druckdialog auswählen. Erscheint der Drucker nicht, öffne im Launcher „Druckeinstellungen“ und klicke auf „Hinzufügen“.</p>
+</section>
+
 <section id="system">
-  <h2>System aktuell halten</h2>
-  <p>Kiesel OS bekommt Updates direkt von Arch Linux. Die Leiste zeigt an, wenn Updates da sind. Am einfachsten: „Apps installieren“ → Menü „Alles aktualisieren“ oder im Terminal <code>paru</code>. Einmal pro Woche ist ein guter Rhythmus.</p>
+  <h2>Updates &amp; Zurücksetzen</h2>
+  <p>Kiesel OS bekommt Updates direkt von Arch Linux. Ein <b>Pfeil in der Leiste</b> zeigt an, wenn Updates da sind (System, AUR und Flatpak). Antippen und „Aktualisieren“ wählen. Alternativ: „Apps installieren“ → „Alles aktualisieren“ oder im Terminal <code>paru</code>. Einmal pro Woche ist ein guter Rhythmus.</p>
+  <h3>Sicherungspunkte</h3>
+  <p>Vor und nach jedem Update merkt sich Kiesel OS automatisch den Stand des Systems. <b>Deine eigenen Dateien</b> sind davon nicht betroffen und bleiben beim Zurücksetzen immer erhalten.</p>
+  <div class="grid">
+    <div class="tile"><span class="pill">läuft noch</span><b>App „Zurücksetzen“</b>Im Launcher öffnen, „Auf einen früheren Stand zurücksetzen“, den Stand vor dem Update wählen, neu starten. Hier kannst du auch selbst einen Sicherungspunkt anlegen.</div>
+    <div class="tile"><span class="pill">startet nicht mehr</span><b>Startmenü</b>Beim Einschalten im Menü „Kiesel OS snapshots“ wählen und einen Stand vor dem Update starten. Dort dann die App „Zurücksetzen“ öffnen und diesen Stand dauerhaft einstellen.</div>
+  </div>
 </section>
 
 <section id="probleme">
@@ -113,6 +144,7 @@
     <tr><td>Oberfläche hängt</td><td>Im Terminal <code>dms restart</code> oder ab- und wieder anmelden.</td></tr>
     <tr><td>Kein WLAN</td><td>Schnelleinstellungen → WLAN antippen → Netz wählen.</td></tr>
     <tr><td>App fehlt im Launcher</td><td>Kurz warten oder ab- und anmelden; Flatpak-Apps brauchen manchmal einen Neustart.</td></tr>
+    <tr><td>Nach einem Update geht etwas nicht</td><td>App „Zurücksetzen“ → Stand vor dem Update wählen.</td></tr>
     <tr><td>Installation klappt nicht</td><td>Erst <code>paru</code> (alles aktualisieren), dann nochmal versuchen. Hilft das nicht: die Fehlermeldung kopieren und im Arch-Wiki oder Forum suchen.</td></tr>
   </table>
 </section>

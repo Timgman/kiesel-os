@@ -1,0 +1,45 @@
+name: Installation testen (Web)
+
+# Installiert Kiesel OS Web mit kiesel-install auf eine virtuelle Festplatte, prüft
+# Btrfs/Sicherungspunkte/GRUB, testet das Zurücksetzen und startet das Ergebnis in QEMU.
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "web/airootfs/usr/local/bin/kiesel-install"
+      - "web/airootfs/usr/local/bin/kiesel-zuruecksetzen"
+      - "web/airootfs/usr/share/kiesel-web/install-files.txt"
+      - "web/packages.txt"
+      - "web/stage-overlay.sh"
+      - "web/test/install-test.sh"
+      - ".github/workflows/install-test.yml"
+
+concurrency:
+  group: install-test-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    container:
+      image: archlinux:latest
+      options: --privileged -v /dev:/dev
+    steps:
+      - name: Werkzeuge installieren
+        run: |
+          pacman -Syu --noconfirm --needed git arch-install-scripts gptfdisk dosfstools btrfs-progs \
+            parted util-linux curl base-devel python imagemagick qemu-system-x86 edk2-ovmf \
+            jq snapper grub efibootmgr flatpak
+      - uses: actions/checkout@v4
+      - name: Installieren, prüfen, zurücksetzen, starten
+        run: bash web/test/install-test.sh
+      - name: Ergebnisse sichern
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: installationstest
+          path: |
+            /tmp/install-test/*.jpg
+            /tmp/install-test/serial.log
+          if-no-files-found: ignore

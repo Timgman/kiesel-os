@@ -8,7 +8,7 @@ if ! locale -a 2>/dev/null | grep -qi '^de_DE\.utf8$'; then
 fi
 
 if ! id live >/dev/null 2>&1; then
-    useradd -m -G wheel,video,input -s /bin/bash -c "Kiesel Live" live
+    useradd -m -G wheel,video,input,lp -s /bin/bash -c "Kiesel Live" live
     passwd -d live
     # Ohne Passwort kann der Schlüsselbund nicht entsperrt werden: Chromium soll im
     # Live-System nicht danach fragen.

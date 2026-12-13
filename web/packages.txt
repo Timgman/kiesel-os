@@ -13,6 +13,9 @@ sof-firmware
 mkinitcpio
 e2fsprogs
 dosfstools
+btrfs-progs
+grub
+efibootmgr
 sudo
 zram-generator
 man-db
@@ -24,6 +27,13 @@ fwupd
 xdg-user-dirs
 xdg-utils
 base-devel
+
+# --- Sicherungspunkte und Updates (Btrfs + Snapper, Neustart in alten Stand über GRUB) ---
+snapper
+snap-pac
+grub-btrfs
+inotify-tools
+pacman-contrib
 
 # --- Grafik: AMD Ryzen 3 3200U / Radeon Vega 3 (amdgpu) ---
 mesa
@@ -44,6 +54,19 @@ wireplumber
 power-profiles-daemon
 upower
 brightnessctl
+
+# --- Drucker (auch WLAN-Drucker ohne Treiber) ---
+cups
+cups-browsed
+ghostscript
+gutenprint
+ipp-usb
+system-config-printer
+avahi
+nss-mdns
+
+# --- Handy verbinden ---
+kdeconnect
 
 # --- Oberfläche: Hyprland + Kiesel-Shell (Dux/DMS, Material You) ---
 hyprland

@@ -35,6 +35,11 @@ dev.duxlabs.shell           settings
 kiesel-install              install_desktop
 kiesel-help                 help
 kiesel-apps                 install_desktop
+kiesel-zuruecksetzen        history
+kiesel-willkommen           waving_hand
+kdeconnect                  smartphone
+kdeconnectindicator         smartphone
+printer                     print
 system-file-manager         folder
 utilities-terminal          terminal
 preferences-system          settings

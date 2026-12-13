@@ -73,38 +73,7 @@ find "$A/etc/systemd/system" \( -name 'iwd.service' -o -name 'systemd-networkd*'
 rm -rf "$A/etc/systemd/system/getty@tty1.service.d" "$A/etc/systemd/network"
 
 # ------------------------------------------------------------ 5. Kiesel-Web-Dateien
-info "Kopiere Overlay…"
-cp -a "$HERE/airootfs/." "$A/"
-install -Dm644 "$HERE/packages.txt" "$A/usr/share/kiesel-web/packages.txt"
-if compgen -G "$AURREPO/*.pkg.tar.zst" >/dev/null; then
-    mkdir -p "$A/usr/share/kiesel-web/aur"
-    cp "$AURREPO"/*.pkg.tar.zst "$A/usr/share/kiesel-web/aur/"
-fi
-
-# Hintergrundbilder kommen aus dem Haupt-Profil (gleiche Bilder wie Kiesel OS)
-mkdir -p "$A/usr/share/backgrounds/kiesel"
-install -m644 "$REPO"/profile/airootfs/usr/share/backgrounds/kiesel/*.png "$A/usr/share/backgrounds/kiesel/"
-[[ -f $A/usr/share/backgrounds/kiesel/wald.png ]] || die "Hintergrundbild wald.png fehlt."
-
-# Kiesel-Widgets als Shell-Plugins (für alle Benutzer)
-info "Installiere Kiesel-Widgets…"
-bash "$HERE/shell/install-plugins.sh" "$A/etc/xdg/quickshell/dms-plugins"
-
-# Flathub-Quelle für den App-Store (wird beim Start bzw. bei der Installation eingetragen)
-curl -fsSL https://dl.flathub.org/repo/flathub.flatpakrepo -o "$A/usr/share/kiesel-web/flathub.flatpakrepo" \
-    || info "Hinweis: Flathub-Datei nicht geladen – Bazaar richtet Flathub dann selbst ein."
-
-# Web-Apps aus webapps.txt erzeugen
-info "Erzeuge Web-Apps…"
-bash "$A/usr/local/bin/kiesel-webapp" sync "$A/usr/share/kiesel-web/webapps.txt" "$A/usr/share/applications"
-
-# Themed Icons: Standard-Design. Nach dem Anmelden erzeugt kiesel-icons eine Kopie
-# in den Farben des aktuellen Hintergrunds.
-info "Erzeuge Themed Icons…"
-bash "$A/usr/local/bin/kiesel-icons" --build "$A/usr/share/icons/Kiesel" '#33362f' '#a6d394'
-install -m644 "$A"/usr/share/icons/Kiesel/scalable/apps/kiesel-web-*.svg "$A/usr/share/icons/hicolor/scalable/apps/"
-mkdir -p "$A/etc/systemd/user/default.target.wants"
-ln -sf /etc/systemd/user/kiesel-icons.path "$A/etc/systemd/user/default.target.wants/kiesel-icons.path"
+bash "$HERE/stage-overlay.sh" "$A" "$AURREPO"
 
 # Anmeldung: greetd (Live-System meldet automatisch an, siehe kiesel-live-setup)
 mkdir -p "$A/etc/greetd"
@@ -117,6 +86,10 @@ ln -sf /usr/lib/systemd/system/greetd.service             "$S/display-manager.se
 ln -sf /usr/lib/systemd/system/NetworkManager.service     "$S/multi-user.target.wants/NetworkManager.service"
 ln -sf /usr/lib/systemd/system/bluetooth.service          "$S/bluetooth.target.wants/bluetooth.service"
 ln -sf /usr/lib/systemd/system/power-profiles-daemon.service "$S/graphical.target.wants/power-profiles-daemon.service"
+mkdir -p "$S/sockets.target.wants"
+ln -sf /usr/lib/systemd/system/cups.socket                "$S/sockets.target.wants/cups.socket"
+ln -sf /usr/lib/systemd/system/avahi-daemon.service       "$S/multi-user.target.wants/avahi-daemon.service"
+ln -sf /usr/lib/systemd/system/cups-browsed.service       "$S/multi-user.target.wants/cups-browsed.service"
 ln -sf /etc/systemd/system/kiesel-live-setup.service      "$S/multi-user.target.wants/kiesel-live-setup.service"
 
 # ------------------------------------------------------------ 6. Name und Bootmenü
@@ -140,6 +113,8 @@ file_permissions+=(
   ["/usr/local/bin/kiesel-hilfe"]="0:0:755"
   ["/usr/local/bin/kiesel-session-start"]="0:0:755"
   ["/usr/local/bin/kiesel-greetd-config"]="0:0:755"
+  ["/usr/local/bin/kiesel-zuruecksetzen"]="0:0:755"
+  ["/usr/local/bin/kiesel-handy"]="0:0:755"
 )
 PERMS
 grep -rlZ 'Arch Linux install medium' "$PROFILE"/{efiboot,syslinux,grub} 2>/dev/null \

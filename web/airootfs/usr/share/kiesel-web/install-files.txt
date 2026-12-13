@@ -6,10 +6,14 @@
 /usr/local/bin/kiesel-hilfe
 /usr/local/bin/kiesel-session-start
 /usr/local/bin/kiesel-greetd-config
+/usr/local/bin/kiesel-zuruecksetzen
+/usr/local/bin/kiesel-handy
 /usr/share/kiesel-web
 /usr/share/applications/kiesel-webapp-*.desktop
 /usr/share/applications/kiesel-help.desktop
 /usr/share/applications/kiesel-apps.desktop
+/usr/share/applications/kiesel-zuruecksetzen.desktop
+/usr/share/applications/kiesel-willkommen.desktop
 /usr/share/backgrounds/kiesel
 /usr/share/icons/Kiesel
 /usr/share/icons/hicolor/scalable/apps/kiesel-*.svg
