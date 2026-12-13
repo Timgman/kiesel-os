@@ -7,6 +7,15 @@ repo="$(cd "$here/../../.." && pwd)"
 OUT="${OUT:-$repo/shell-test-out}"
 mkdir -p "$OUT"
 
+# Als root: Plugins installieren, dann als normaler Benutzer weitermachen (sway mag kein root)
+if [ "$(id -u)" = 0 ]; then
+    bash "$repo/web/shell/install-plugins.sh" /etc/xdg/quickshell/dms-plugins
+    id tester >/dev/null 2>&1 || useradd -m tester
+    chmod -R a+rwX "$OUT"
+    chmod -R a+rX "$repo"
+    exec runuser -u tester -- env OUT="$OUT" bash "$0"
+fi
+
 export HOME=/tmp/kieseltest-home
 export XDG_RUNTIME_DIR=/tmp/kieseltest-run
 rm -rf "$HOME" "$XDG_RUNTIME_DIR"
@@ -18,8 +27,6 @@ export LANG=de_DE.UTF-8 LC_ALL=de_DE.UTF-8
 wall="$HOME/wald.png"
 cp "$repo/profile/airootfs/usr/share/backgrounds/kiesel/wald.png" "$wall"
 cp "$repo"/profile/airootfs/usr/share/backgrounds/kiesel/*.png "$HOME/Bilder/"
-
-bash "$repo/web/shell/install-plugins.sh" /etc/xdg/quickshell/dms-plugins
 
 cat > "$HOME/sway.conf" <<CONF
 output HEADLESS-1 resolution 1920x1080 scale 1
@@ -40,6 +47,7 @@ run_round() { # Name, Farbvariante
     dbus-run-session -- bash -c '
         sway -c "$HOME/sway.conf" -d >"$OUT/sway-'"$name"'.log" 2>&1 &
         for i in $(seq 1 50); do ls "$XDG_RUNTIME_DIR"/wayland-* >/dev/null 2>&1 && break; sleep 0.2; done
+        if ! ls "$XDG_RUNTIME_DIR"/wayland-? >/dev/null 2>&1; then echo "sway startet nicht:"; tail -30 "$OUT/sway-'"$name"'.log"; exit 1; fi
         export WAYLAND_DISPLAY=$(basename "$(ls "$XDG_RUNTIME_DIR"/wayland-? | head -1)")
         export SWAYSOCK=$(ls "$XDG_RUNTIME_DIR"/sway-ipc.* 2>/dev/null | head -1)
         echo "Wayland: $WAYLAND_DISPLAY"
@@ -63,7 +71,18 @@ run_round desktop ""
 run_round neutral surface
 run_round kraeftig strong
 
+# Bilder als JPEG in das Protokoll schreiben (zum Ansehen ohne Artefakt-Download)
+for f in "$OUT"/*.png; do
+    [ -f "$f" ] || continue
+    magick "$f" -quality 80 "${f%.png}.jpg"
+    echo "===BILD $(basename "${f%.png}").jpg==="
+    base64 -w0 "${f%.png}.jpg"; echo
+    echo "===ENDE==="
+done
+
 # Fehler aus den Kiesel-Widgets herausfiltern
 grep -hiE "kiesel|qml|ReferenceError|TypeError|Cannot|is not|unavailable|Error" "$OUT"/shell-*.log | sort | uniq -c | sort -rn > "$OUT/fehler.txt" || true
 echo "---- Meldungen mit kiesel ----"
 grep -i kiesel "$OUT/fehler.txt" | head -80 || true
+echo "---- Anfang Shell-Protokoll ----"
+head -60 "$OUT/shell-desktop.log" || true

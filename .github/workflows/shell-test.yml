@@ -22,7 +22,7 @@ jobs:
           pacman -Syu --noconfirm --needed git python sway grim dbus \
             dux-shell quickshell matugen dgop qt6-multimedia \
             ttf-roboto noto-fonts noto-fonts-emoji papirus-icon-theme \
-            upower bluez networkmanager libnotify glibc-locales
+            upower bluez networkmanager libnotify glibc-locales imagemagick
           sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen
           pacman -Qi dux-shell | head -5
           pacman -Ql dux-shell | grep -E "/usr/bin|quickshell/[^/]*/$" | head -20
