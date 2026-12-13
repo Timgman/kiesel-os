@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# kiesel-icons – erzeugt das Icon-Theme „Kiesel“ (Themed Icons im Pixel-Stil):
+# einfarbige Material-Symbole auf gerundeten Kacheln in den aktuellen Akzentfarben.
+# Wird von kiesel-theme aufgerufen; kann auch von Hand laufen:
+#
+#   kiesel-icons <dark|light> <Kachelfarbe> <Symbolfarbe>
+#
+# Apps ohne Eintrag in /usr/share/kiesel/themed-icons/apps.txt erben Papirus.
+set -euo pipefail
+
+SRC=/usr/share/kiesel/themed-icons
+DEST="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Kiesel"
+mode=${1:?Modus fehlt (dark|light)}
+bg=${2:?Kachelfarbe fehlt}
+fg=${3:?Symbolfarbe fehlt}
+
+[[ $bg =~ ^#[0-9a-fA-F]{6}$ && $fg =~ ^#[0-9a-fA-F]{6}$ ]] || { echo "kiesel-icons: ungültige Farbe" >&2; exit 2; }
+if [[ $mode == dark ]]; then parent=Papirus-Dark; else parent=Papirus; fi
+
+mkdir -p "${DEST%/*}"
+tmp=$(mktemp -d "${DEST%/*}/.kiesel-icons.XXXXXX")
+trap 'rm -rf "$tmp"' EXIT
+mkdir -p "$tmp/scalable/apps"
+
+cat > "$tmp/index.theme" <<THEME
+[Icon Theme]
+Name=Kiesel
+Comment=Kiesel OS Themed Icons (erzeugt von kiesel-icons)
+Inherits=$parent,hicolor
+Directories=scalable/apps
+
+[scalable/apps]
+Size=64
+MinSize=16
+MaxSize=512
+Type=Scalable
+Context=Applications
+THEME
+
+while read -r name glyph _; do
+    [[ -z ${name:-} || $name == \#* ]] && continue
+    file="$SRC/glyphs/$glyph.svg"
+    [[ -f $file ]] || { echo "kiesel-icons: Symbol fehlt: $glyph" >&2; continue; }
+    # Pfaddaten aus dem Material-Symbol (viewBox 0 -960 960 960) übernehmen
+    d=$(sed -n 's/.*<path d="\([^"]*\)".*/\1/p' "$file")
+    [[ -n $d ]] || continue
+    cat > "$tmp/scalable/apps/$name.svg" <<SVG
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64">
+  <rect x="2" y="2" width="60" height="60" rx="18" fill="$bg"/>
+  <svg x="15" y="15" width="34" height="34" viewBox="0 -960 960 960"><path fill="$fg" d="$d"/></svg>
+</svg>
+SVG
+done < "$SRC/apps.txt"
+
+rm -rf "$DEST.old"
+[[ -d $DEST ]] && mv "$DEST" "$DEST.old"
+mv "$tmp" "$DEST"
+rm -rf "$DEST.old"
+trap - EXIT

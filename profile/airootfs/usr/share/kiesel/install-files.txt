@@ -2,10 +2,14 @@
 # Platzhalter (*) sind erlaubt; fehlende Einträge werden übersprungen.
 /usr/local/bin/kiesel-theme
 /usr/local/bin/kiesel-theme-watch
+/usr/local/bin/kiesel-icons
 /usr/share/kiesel
 /usr/share/backgrounds/kiesel
 /usr/share/gnome-background-properties/kiesel.xml
 /usr/share/glib-2.0/schemas/90_kiesel.gschema.override
+/usr/share/glib-2.0/schemas/91_kiesel-dock.gschema.override
+/usr/share/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml
+/usr/share/gnome-shell/extensions/dash-to-dock@micxgx.gmail.com
 /usr/share/icons/Bibata-*
 /etc/xdg/autostart/kiesel-theme.desktop
 /etc/systemd/zram-generator.conf

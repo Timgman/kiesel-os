@@ -25,7 +25,12 @@ GNOME liefert die Android-ähnliche Grundstruktur direkt mit. Kiesel OS ergänzt
   GNOME Shell, libadwaita-Apps (GTK4) und GTK3-Apps (adw-gtk3). Wechselst du das Hintergrundbild
   oder Hell/Dunkel, passt sich alles nach ca. 1 Sekunde an.
 * **Formen**: eigenes Shell-Theme mit 56-px-Pillen in den Schnelleinstellungen, dicken Android-artigen
-  Schiebereglern, 24–32 px Radius bei Menüs, Benachrichtigungen, Dialogen und Dock.
+  Schiebereglern, 24–32 px Radius bei Menüs, Benachrichtigungen und Dialogen, durchsichtiger oberer
+  Leiste und einem Dock als Pille (Dash to Dock, GPL-2.0, wird beim Build von GitHub geladen).
+* **Themed Icons** wie beim Pixel: `kiesel-icons` erzeugt bei jedem Farbwechsel das Icon-Theme „Kiesel“
+  mit einfarbigen Symbolen auf gerundeten Kacheln in den Akzentfarben (Symbole: Material Symbols,
+  Apache 2.0). Welche App welches Symbol bekommt, steht in `usr/share/kiesel/themed-icons/apps.txt`;
+  alle anderen Apps behalten ihr Papirus-Icon.
 * **Schrift & Icons**: Roboto / Roboto Mono (Apache 2.0), Papirus-Icons (GPL-3.0),
   Bibata-Mauszeiger (GPL-3.0, wird beim Build von GitHub geladen).
 * **Hintergründe**: vier eigene, frei erzeugte Bilder (Meer, Wald, Sand, Flieder), siehe `tools/make-wallpapers.py`.
@@ -55,6 +60,7 @@ kiesel-os/
     └── airootfs/            Dateien, die ins System kommen
         ├── usr/local/bin/kiesel-theme        dynamische Farben
         ├── usr/local/bin/kiesel-theme-watch  reagiert auf Wallpaper-Wechsel
+        ├── usr/local/bin/kiesel-icons        Themed Icons (Kachel-Icons)
         ├── usr/local/bin/kiesel-install      Installer
         ├── usr/share/kiesel/templates/       Farb-Vorlagen (Shell, GTK4, GTK3)
         └── usr/share/glib-2.0/schemas/       GNOME-Standardeinstellungen
@@ -155,6 +161,10 @@ Updates im installierten System: `sudo pacman -Syu`
 
 * **Farben abschalten / einschalten**: `kiesel-theme --off` bzw. `kiesel-theme --on`
 * **Farben sofort neu erzeugen**: `kiesel-theme`
+* **Themed Icons abschalten**: `touch ~/.config/kiesel/no-themed-icons && kiesel-theme` (wieder an: Datei löschen, `kiesel-theme`)
+* **Weitere Apps als Themed Icon**: Zeile in `usr/share/kiesel/themed-icons/apps.txt` ergänzen und ein Symbol aus
+  [Material Symbols](https://fonts.google.com/icons) (Rounded, SVG) nach `themed-icons/glyphs/` legen.
+* **Dock**: Einstellungen in der App „Erweiterungen“ → Dash to Dock; Vorgaben in `usr/share/kiesel/dock.gschema.override`.
 * **Eigene Hintergründe**: einfach in den Einstellungen → Darstellung ein eigenes Bild wählen, die Farben passen sich an.
 * **Formen und Radien**: `profile/airootfs/usr/share/kiesel/templates/gnome-shell.css` (Shell) und `gtk4.css` (Apps).
 * **Pakete**: `profile/packages.desktop` – danach ISO neu bauen.
@@ -173,5 +183,5 @@ Updates im installierten System: `sudo pacman -Syu`
 ## Lizenzen der Assets
 
 Roboto & Roboto Mono: Apache 2.0 · Noto: OFL 1.1 · Papirus: GPL-3.0 · Bibata: GPL-3.0 · adw-gtk3: LGPL-2.1 ·
-matugen: GPL-2.0 · Hintergründe: selbst erzeugt, frei verwendbar. Material Design ist eine öffentlich
+Material Symbols: Apache 2.0 · Dash to Dock: GPL-2.0 · matugen: GPL-2.0 · Hintergründe: selbst erzeugt, frei verwendbar. Material Design ist eine öffentlich
 dokumentierte Gestaltungsrichtlinie; Kiesel OS übernimmt nur Prinzipien (Farbsystem, Formen), keine Google-Assets.

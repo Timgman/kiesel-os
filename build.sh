@@ -85,6 +85,35 @@ else
     info "Bibata-Download fehlgeschlagen – nutze Standard-Mauszeiger."
 fi
 
+# ------------------------------------------------------------ 5b. Dock (optional)
+# Dash to Dock (GPL-2.0) als immer erreichbares Dock unten, als Pille gestylt vom
+# Kiesel-Shell-Theme. Ohne Internet oder ohne passende GNOME-Version: kein Dock.
+DOCK_UUID=dash-to-dock@micxgx.gmail.com
+DOCK_URL=https://github.com/ubuntu/dash-to-dock/releases/latest/download/$DOCK_UUID.zip
+if curl -fsSL --max-time 60 "$DOCK_URL" -o "$WORK/dock.zip"; then
+    shell_major=$(pacman -Si --config "$PROFILE/pacman.conf" gnome-shell 2>/dev/null \
+        | sed -nE 's/^Version *: *([0-9]+:)?([0-9]+).*/\2/p' | head -n1)
+    DOCK_DIR=$A/usr/share/gnome-shell/extensions/$DOCK_UUID
+    rm -rf "$DOCK_DIR"; mkdir -p "$DOCK_DIR"
+    bsdtar -xf "$WORK/dock.zip" -C "$DOCK_DIR"
+    if [[ -n $shell_major ]] && ! grep -q "\"$shell_major\"" "$DOCK_DIR/metadata.json"; then
+        info "Dash to Dock unterstützt GNOME $shell_major nicht – ohne Dock weiter."
+        rm -rf "$DOCK_DIR"
+    else
+        # Schema systemweit ablegen; glib-compile-schemas läuft beim Paket-Install
+        install -Dm644 "$DOCK_DIR/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml" \
+            "$A/usr/share/glib-2.0/schemas/org.gnome.shell.extensions.dash-to-dock.gschema.xml"
+        install -Dm644 "$A/usr/share/kiesel/dock.gschema.override" \
+            "$A/usr/share/glib-2.0/schemas/91_kiesel-dock.gschema.override"
+        chmod -R u=rwX,go=rX "$DOCK_DIR"
+        sed -i "s/^enabled-extensions=\['user-theme@gnome-shell-extensions.gcampax.github.com'\]/enabled-extensions=['user-theme@gnome-shell-extensions.gcampax.github.com', '$DOCK_UUID']/" \
+            "$A/usr/share/glib-2.0/schemas/90_kiesel.gschema.override"
+        info "Dash to Dock (GNOME ${shell_major:-?}) eingebunden."
+    fi
+else
+    info "Dash-to-Dock-Download fehlgeschlagen – ohne Dock weiter."
+fi
+
 # ------------------------------------------------------------ 6. Name und Bootmenü
 info "Setze Namen und Bootmenü…"
 # shellcheck disable=SC2016  # $(date …) soll erst in profiledef.sh ausgewertet werden
@@ -100,6 +129,7 @@ cat >> "$PROFILE/profiledef.sh" <<'PERMS'
 file_permissions+=(
   ["/usr/local/bin/kiesel-theme"]="0:0:755"
   ["/usr/local/bin/kiesel-theme-watch"]="0:0:755"
+  ["/usr/local/bin/kiesel-icons"]="0:0:755"
   ["/usr/local/bin/kiesel-install"]="0:0:755"
   ["/usr/local/bin/kiesel-live-setup"]="0:0:755"
 )

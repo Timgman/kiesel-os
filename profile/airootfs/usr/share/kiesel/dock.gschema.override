@@ -1,0 +1,20 @@
+# Kiesel OS – Dock-Vorgaben (Dash to Dock). build.sh legt diese Datei als
+# 91_kiesel-dock.gschema.override ab, wenn die Erweiterung eingebunden wurde.
+[org.gnome.shell.extensions.dash-to-dock]
+dock-position='BOTTOM'
+extend-height=false
+dock-fixed=false
+intellihide=true
+intellihide-mode='FOCUS_APPLICATION_WINDOWS'
+dash-max-icon-size=48
+icon-size-fixed=true
+transparency-mode='FIXED'
+background-opacity=0.92
+running-indicator-style='DOTS'
+apply-custom-theme=false
+custom-theme-shrink=true
+show-trash=false
+show-mounts=false
+show-apps-at-top=false
+disable-overview-on-startup=true
+height-fraction=0.9
