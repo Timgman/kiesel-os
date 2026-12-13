@@ -1,0 +1,67 @@
+#!/usr/bin/env bash
+# kiesel-greeter-theme BENUTZER – legt den Kiesel-Look für den Anmeldebildschirm ab
+# (/var/cache/dms-greeter): Einstellungen, Hintergrund und Farben des Benutzers, dazu
+# wird er im Anmeldebildschirm vorausgewählt. Läuft als root (Installer, Live-System).
+# Spätere Änderungen gleicht kiesel-session-start bei jeder Anmeldung ab
+# (dms-greeter sync --profile, braucht die Gruppe "greeter").
+set -uo pipefail
+
+U=${1:?Benutzername fehlt}
+[[ $EUID -eq 0 ]] || { echo "Bitte als root starten." >&2; exit 1; }
+H=$(getent passwd "$U" | cut -d: -f6)
+[[ -n $H ]] || { echo "Benutzer $U unbekannt." >&2; exit 1; }
+G=/var/cache/dms-greeter
+SETTINGS=$H/.config/dms/settings.json
+SESSION=$H/.local/state/dms/session.json
+COLORS=$H/.cache/dms/dms-colors.json
+
+mkdir -p "$G/users/$U" "$G/.local/state"
+
+# Farben: vorhandene der Shell übernehmen, sonst aus dem Hintergrundbild erzeugen
+colors_tmp=$(mktemp)
+if [[ -s $COLORS ]]; then
+    cp "$COLORS" "$colors_tmp"
+elif command -v matugen >/dev/null; then
+    wall=$(jq -r '.wallpaperPath // empty' "$SESSION" 2>/dev/null)
+    scheme=$(jq -r '.matugenScheme // "scheme-tonal-spot"' "$SETTINGS" 2>/dev/null)
+    if [[ -f $wall ]]; then
+        matugen image "$wall" -t "$scheme" --json hex --dry-run 2>/dev/null | python3 -c '
+import json, sys
+d = json.load(sys.stdin)
+c = d.get("colors", d)
+out = {"dark": {}, "light": {}}
+for name, v in c.items():
+    if name in ("dark", "light") and isinstance(v, dict):
+        for k, x in v.items():
+            out[name][k] = x if isinstance(x, str) else x.get("color", "")
+    elif isinstance(v, dict):
+        for mode in ("dark", "light"):
+            x = v.get(mode)
+            if isinstance(x, dict):
+                x = x.get("color")
+            if x:
+                out[mode][name] = x
+if out["dark"].get("primary"):
+    json.dump({"colors": out}, sys.stdout, indent=2)
+' > "$colors_tmp" 2>/dev/null || true
+    fi
+fi
+
+for dir in "$G" "$G/users/$U"; do
+    [[ -f $SETTINGS ]] && install -m 0640 "$SETTINGS" "$dir/settings.json"
+    [[ -f $SESSION ]] && install -m 0640 "$SESSION" "$dir/session.json"
+    [[ -s $colors_tmp ]] && install -m 0640 "$colors_tmp" "$dir/colors.json"
+done
+rm -f "$colors_tmp"
+
+# Benutzer im Anmeldebildschirm vorauswählen
+[[ -f $G/.local/state/memory.json ]] || printf '{\n  "lastSuccessfulUser": "%s"\n}\n' "$U" > "$G/.local/state/memory.json"
+
+# Der Benutzer darf seinen Platz später selbst aktualisieren (dms-greeter sync --profile)
+if getent group greeter >/dev/null; then
+    chown -R greeter:greeter "$G"
+    chmod 0750 "$G"
+    chmod 2770 "$G/users"
+    chown -R "$U:greeter" "$G/users/$U"
+fi
+echo "Anmeldebildschirm im Kiesel-Look für $U eingerichtet: $(ls "$G" | tr '\n' ' ')"

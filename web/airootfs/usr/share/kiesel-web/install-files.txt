@@ -8,6 +8,7 @@
 /usr/local/bin/kiesel-greetd-config
 /usr/local/bin/kiesel-zuruecksetzen
 /usr/local/bin/kiesel-handy
+/usr/local/bin/kiesel-greeter-theme
 /usr/share/kiesel-web
 /usr/share/applications/kiesel-webapp-*.desktop
 /usr/share/applications/kiesel-help.desktop

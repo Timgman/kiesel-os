@@ -118,6 +118,7 @@ file_permissions+=(
   ["/usr/local/bin/kiesel-greetd-config"]="0:0:755"
   ["/usr/local/bin/kiesel-zuruecksetzen"]="0:0:755"
   ["/usr/local/bin/kiesel-handy"]="0:0:755"
+  ["/usr/local/bin/kiesel-greeter-theme"]="0:0:755"
 )
 PERMS
 grep -rlZ 'Arch Linux install medium' "$PROFILE"/{efiboot,syslinux,grub} 2>/dev/null \

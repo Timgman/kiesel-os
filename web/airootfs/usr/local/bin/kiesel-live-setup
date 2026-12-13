@@ -15,6 +15,7 @@ if ! id live >/dev/null 2>&1; then
     echo '--password-store=basic' >> /home/live/.config/chromium-flags.conf
     chown live:live /home/live/.config/chromium-flags.conf
 fi
+getent group greeter >/dev/null && usermod -aG greeter live
 install -Dm440 /dev/stdin /etc/sudoers.d/10-live <<<'live ALL=(ALL:ALL) NOPASSWD: ALL'
 
 # Flathub für Bazaar (falls das flatpak-Paket es nicht schon mitbringt)
@@ -22,3 +23,4 @@ flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathu
 
 # Anmeldung: im Live-System automatisch, danach (Abmelden) der Kiesel-Anmeldebildschirm
 kiesel-greetd-config live
+kiesel-greeter-theme live >/dev/null 2>&1 || true

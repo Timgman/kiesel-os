@@ -220,7 +220,7 @@ systemctl --global enable kiesel-icons.path || true
 # Anmeldebildschirm im Kiesel-Look (greetd + DMS-Greeter)
 kiesel-greetd-config
 if command -v dms-greeter >/dev/null; then
-    SUDO_USER=$USERNAME HOME="/home/$USERNAME" dms-greeter sync 2>&1 | tail -n 5 || true
+    kiesel-greeter-theme "$USERNAME" || true
 fi
 # Nur die Kiesel-Sitzung anbieten: die uwsm-Variante von Hyprland braucht ein Paket,
 # das Kiesel nicht nutzt, und würde sonst im Anmeldebildschirm vorausgewählt
