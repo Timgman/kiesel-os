@@ -13,6 +13,7 @@
 # „Kiesel OS – frühere Stände“ wählen, einen Stand vor dem Update starten und dort
 # „Zurücksetzen“ öffnen.
 set -Eeuo pipefail
+top=""   # eingehängter Btrfs-Wurzelbereich (für das Aufräumen am Ende global)
 
 TITLE="Zurücksetzen"
 ICON=kiesel-zuruecksetzen
@@ -49,11 +50,11 @@ mount_top() {
 }
 
 restore() {
-    local n=$1 top stamp
+    local n=$1 stamp
     [[ $EUID -eq 0 ]] || die "--restore braucht Administratorrechte."
     [[ $n =~ ^[0-9]+$ && $n != 0 ]] || die "Ungültige Nummer: $n"
     top=$(mount_top)
-    trap 'umount "$top" 2>/dev/null; rmdir "$top" 2>/dev/null' EXIT
+    trap 'umount "${top:-}" 2>/dev/null; rmdir "${top:-}" 2>/dev/null' EXIT
     [[ -d $top/@snapshots/$n/snapshot ]] || die "Sicherungspunkt $n gibt es nicht."
     [[ -d $top/@ ]] || die "Der Systembereich @ fehlt."
     stamp=$(date +%Y%m%d-%H%M%S)
@@ -68,10 +69,10 @@ restore() {
 }
 
 cleanup() {
-    local top sv n=0
+    local sv n=0
     [[ $EUID -eq 0 ]] || die "--cleanup braucht Administratorrechte."
     top=$(mount_top)
-    trap 'umount "$top" 2>/dev/null; rmdir "$top" 2>/dev/null' EXIT
+    trap 'umount "${top:-}" 2>/dev/null; rmdir "${top:-}" 2>/dev/null' EXIT
     shopt -s nullglob
     for sv in "$top"/@alt-*; do
         btrfs subvolume delete -R "$sv" >/dev/null && n=$((n + 1))
