@@ -159,9 +159,15 @@ while read -r entry; do
 done < "$FILELIST"
 shopt -u nullglob
 
-genfstab -U "$TARGET" >> "$TARGET/etc/fstab"
-# Nur über den Namen einhängen (nicht über die ID), damit ein zurückgesetzter Stand passt
-sed -i -E 's/(,)?subvolid=[0-9]+(,)?/\1\2/; s/,,/,/' "$TARGET/etc/fstab"
+# fstab: Partitionen über ihre UUID, Btrfs-Bereiche nur über den Namen (nicht die ID,
+# damit ein zurückgesetzter Stand passt). Swap-Einträge des Live-Systems weglassen
+# (Kiesel nutzt zram).
+genfstab -U "$TARGET" | awk '$3 != "swap"' \
+    | sed -E 's/(,)?subvolid=[0-9]+(,)?/\1\2/; s/,,/,/' > /tmp/kiesel-fstab
+ESP_UUID=$(blkid -s UUID -o value "$ESP"); ROOT_UUID=$(blkid -s UUID -o value "$ROOT")
+sed -i -E "s#^$ESP[[:space:]]#UUID=$ESP_UUID\t#; s#^$ROOT[[:space:]]#UUID=$ROOT_UUID\t#" /tmp/kiesel-fstab
+cat /tmp/kiesel-fstab >> "$TARGET/etc/fstab"
+grep -E '^/dev/' "$TARGET/etc/fstab" && die "fstab enthält Gerätenamen statt UUIDs."
 
 # Snapper: Sicherungspunkte für das System (@ → /.snapshots = @snapshots)
 info "Richte Sicherungspunkte ein…"
@@ -233,6 +239,12 @@ sed -i \
     -e 's/^GRUB_CMDLINE_LINUX_DEFAULT=.*/GRUB_CMDLINE_LINUX_DEFAULT="quiet loglevel=3 splash"/' \
     /etc/default/grub
 grep -q '^GRUB_DISABLE_OS_PROBER' /etc/default/grub || echo 'GRUB_DISABLE_OS_PROBER=true' >> /etc/default/grub
+# Name des Untermenüs mit den Sicherungspunkten
+if [[ -f /etc/default/grub-btrfs/config ]]; then
+    sed -i -E 's|^#?GRUB_BTRFS_SUBMENUNAME=.*|GRUB_BTRFS_SUBMENUNAME="Kiesel OS – frühere Stände (Sicherungspunkte)"|' /etc/default/grub-btrfs/config
+    grep -q '^GRUB_BTRFS_SUBMENUNAME' /etc/default/grub-btrfs/config \
+        || echo 'GRUB_BTRFS_SUBMENUNAME="Kiesel OS – frühere Stände (Sicherungspunkte)"' >> /etc/default/grub-btrfs/config
+fi
 NV=(); [[ $NVRAM == 1 ]] || NV=(--no-nvram)
 grub-install --target=x86_64-efi --efi-directory=/efi --bootloader-id=KieselOS "${NV[@]}"
 # Zusätzlich am Standard-Pfad, falls das UEFI den Eintrag vergisst

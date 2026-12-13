@@ -10,7 +10,7 @@
 #
 # Deine eigenen Dateien (/home) bleiben beim Zurücksetzen immer unverändert.
 # Startet der Rechner nach einem Update gar nicht mehr: im Startmenü (GRUB)
-# „Kiesel OS snapshots“ wählen, einen Stand vor dem Update starten und dort
+# „Kiesel OS – frühere Stände“ wählen, einen Stand vor dem Update starten und dort
 # „Zurücksetzen“ öffnen.
 set -Eeuo pipefail
 

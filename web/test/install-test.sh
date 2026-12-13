@@ -36,22 +36,25 @@ M=/mnt/pruef
 mkdir -p $M
 mount -o subvol=@ "${LOOP}p2" $M
 mount -o subvol=@snapshots "${LOOP}p2" $M/.snapshots
+mount -o subvol=@home "${LOOP}p2" $M/home
 mount "${LOOP}p1" $M/efi
 btrfs subvolume list $M
 echo "--- fstab"; grep -v '^#' $M/etc/fstab | sed '/^$/d'
 grep -q subvolid $M/etc/fstab && { echo "FEHLER: subvolid in fstab"; exit 1; }
+grep -qE '^/dev/|swap' $M/etc/fstab && { echo "FEHLER: Gerätenamen oder Swap in fstab"; exit 1; }
 echo "--- Snapper"; grep -E '^(ALLOW_GROUPS|TIMELINE_CREATE|NUMBER_LIMIT)' $M/etc/snapper/configs/root
 ls $M/.snapshots
 [[ -d $M/.snapshots/1/snapshot ]] || { echo "FEHLER: kein erster Sicherungspunkt"; exit 1; }
 cat $M/.snapshots/1/info.xml
 echo "--- GRUB"; ls $M/efi/EFI/*
 grep -E "^menuentry|^submenu|rootflags|subvol" $M/boot/grub/grub.cfg | head -12
+grep -i "SUBMENUNAME" $M/etc/default/grub-btrfs/config
 grep -q "rootflags=subvol=@" $M/boot/grub/grub.cfg || { echo "FEHLER: GRUB kennt @ nicht"; exit 1; }
 grep -q grub-btrfs-overlayfs $M/etc/mkinitcpio.conf || { echo "FEHLER: overlayfs-Hook fehlt"; exit 1; }
 echo "--- Dienste"; ls $M/etc/systemd/system/*.wants/ | tr '\n' ' '; echo
 echo "--- Benutzer"; grep '^tim:' $M/etc/passwd; id -nG tim 2>/dev/null || chroot $M id -nG tim
 echo "--- Kiesel-Dateien"; ls $M/usr/local/bin/ $M/etc/xdg/quickshell/dms-plugins | tr '\n' ' '; echo
-ls $M/home/tim/.config/dms
+ls -a $M/home/tim/.config/dms $M/home/tim/.config/hypr
 echo "--- AUR-Pakete"; chroot $M pacman -Q paru-bin dux-greeter-bin || true
 echo "--- greetd"; cat $M/etc/greetd/config.toml
 echo "--- Sicherungspunkte (wie die App sie zeigt)"
