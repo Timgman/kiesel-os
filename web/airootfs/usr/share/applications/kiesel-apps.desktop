@@ -1,0 +1,17 @@
+[Desktop Entry]
+Type=Application
+Name=Apps installieren
+Comment=Programme aus Arch und dem AUR suchen und installieren
+Exec=kiesel-apps
+Icon=kiesel-apps
+Categories=System;PackageManager;
+Keywords=install;aur;paru;pacman;software;programm;
+Actions=update;remove;
+
+[Desktop Action update]
+Name=Alles aktualisieren
+Exec=kiesel-apps --update
+
+[Desktop Action remove]
+Name=Programm entfernen
+Exec=kiesel-apps --remove

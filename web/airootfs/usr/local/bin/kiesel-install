@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kiesel-install – installiert Kiesel OS Web aus dem Live-System auf eine Festplatte.
-#   UEFI + GPT, 1 GiB EFI-Partition, ext4-Root, systemd-boot, KDE Plasma/SDDM.
+#   UEFI + GPT, 1 GiB EFI-Partition, ext4-Root, systemd-boot, Hyprland + Kiesel-Shell, greetd.
 #   ACHTUNG: Die gewählte Festplatte wird vollständig gelöscht.
 set -Eeuo pipefail
 
@@ -36,7 +36,7 @@ for f in "$PKGLIST" "$FILELIST"; do [[ -f $f ]] || die "$f fehlt."; done
 
 info "Prüfe Internetverbindung…"
 if ! curl -fsI --max-time 8 https://archlinux.org >/dev/null; then
-    die "Keine Internetverbindung. Bitte unten rechts WLAN verbinden und neu starten."
+    die "Keine Internetverbindung. Bitte unten rechts in den Schnelleinstellungen WLAN verbinden und neu starten."
 fi
 
 # Live-Medium ermitteln, damit es nicht zur Auswahl steht
@@ -101,6 +101,17 @@ info "Installiere Pakete (das dauert eine Weile)…"
 mapfile -t PKGS < <(grep -vE '^[[:space:]]*(#|$)' "$PKGLIST")
 pacstrap -K "$TARGET" "${PKGS[@]}"
 
+# Pakete aus dem AUR (paru, Anmeldebildschirm) wurden beim ISO-Bau gebaut und liegen bei
+AUR_PKGS=(/usr/share/kiesel-web/aur/*.pkg.tar.zst)
+if [[ -e ${AUR_PKGS[0]} ]]; then
+    info "Installiere mitgelieferte AUR-Pakete…"
+    mkdir -p "$TARGET/var/tmp/kiesel-aur"
+    cp "${AUR_PKGS[@]}" "$TARGET/var/tmp/kiesel-aur/"
+    arch-chroot "$TARGET" bash -c 'pacman -U --noconfirm --needed /var/tmp/kiesel-aur/*.pkg.tar.zst' \
+        || echo "Hinweis: AUR-Pakete konnten nicht installiert werden – später mit paru nachholen."
+    rm -rf "$TARGET/var/tmp/kiesel-aur"
+fi
+
 info "Kopiere Kiesel-Look und Einstellungen…"
 shopt -s nullglob
 while read -r entry; do
@@ -130,13 +141,24 @@ cat > /etc/hosts <<HOSTS
 127.0.1.1   $HOSTNAME_NEW.localdomain $HOSTNAME_NEW
 HOSTS
 
-useradd -m -G wheel -s /bin/bash -c "$FULLNAME" "$USERNAME"
+useradd -m -G wheel,video,input -s /bin/bash -c "$FULLNAME" "$USERNAME"
+getent group greeter >/dev/null && usermod -aG greeter "$USERNAME"
 install -Dm440 /dev/stdin /etc/sudoers.d/10-wheel <<<'%wheel ALL=(ALL:ALL) ALL'
 passwd -l root >/dev/null
 
-systemctl enable sddm.service NetworkManager.service bluetooth.service \
+systemctl enable greetd.service NetworkManager.service bluetooth.service \
     power-profiles-daemon.service fstrim.timer systemd-timesyncd.service \
     systemd-boot-update.service
+systemctl --global enable kiesel-icons.path || true
+
+# Anmeldebildschirm im Kiesel-Look (greetd + DMS-Greeter)
+kiesel-greetd-config
+if command -v dms-greeter >/dev/null; then
+    HOME="/home/$USERNAME" dms-greeter sync >/dev/null 2>&1 || true
+fi
+
+# Flathub für den App-Store Bazaar
+flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo || true
 
 bootctl install
 cat > /boot/loader/loader.conf <<LOADER
@@ -149,6 +171,7 @@ cat > /boot/loader/entries/kiesel.conf <<ENTRY
 title   Kiesel OS Web
 linux   /vmlinuz-linux
 initrd  /amd-ucode.img
+initrd  /intel-ucode.img
 initrd  /initramfs-linux.img
 options root=UUID=$ROOT_UUID rw quiet loglevel=3
 ENTRY
@@ -157,6 +180,7 @@ if [[ -f /boot/initramfs-linux-fallback.img ]]; then
 title   Kiesel OS Web (Fallback)
 linux   /vmlinuz-linux
 initrd  /amd-ucode.img
+initrd  /intel-ucode.img
 initrd  /initramfs-linux-fallback.img
 options root=UUID=$ROOT_UUID rw
 ENTRY

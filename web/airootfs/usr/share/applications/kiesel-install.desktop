@@ -2,7 +2,7 @@
 Type=Application
 Name=Kiesel OS installieren
 Comment=Kiesel OS Web auf die Festplatte installieren
-Exec=konsole --hide-menubar -e sudo /usr/local/bin/kiesel-install
-Icon=system-software-install
+Exec=kgx -- sudo /usr/local/bin/kiesel-install
+Icon=kiesel-install
 Terminal=false
 Categories=System;

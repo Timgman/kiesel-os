@@ -8,6 +8,7 @@ on:
       - "web/airootfs/etc/skel/.config/dms/**"
       - "web/packages.txt"
       - "web/aur.txt"
+      - "web/build-aur.sh"
       - "web/airootfs/etc/skel/.local/state/dms/**"
       - ".github/workflows/shell-test.yml"
 
@@ -24,7 +25,7 @@ jobs:
       - name: Pakete installieren
         run: |
           pacman -Syu --noconfirm --needed git python sway grim dbus \
-            dux-shell quickshell matugen dgop qt6-multimedia \
+            dux-shell quickshell matugen dux-gop qt6-multimedia \
             ttf-roboto noto-fonts noto-fonts-emoji papirus-icon-theme \
             upower bluez networkmanager libnotify glibc-locales imagemagick mesa
           sed -i 's/^#de_DE.UTF-8/de_DE.UTF-8/' /etc/locale.gen && locale-gen
@@ -41,6 +42,13 @@ jobs:
           for q in dux greeter-dms dms-greeter; do
             curl -s "https://aur.archlinux.org/rpc/v5/search/$q?by=name" | python3 -c "import json,sys; d=json.load(sys.stdin); [print('AUR-Suche', r['Name'], r['Version'], (r.get('Description') or '')[:80]) for r in d['results']]"
           done
+      - name: AUR-Pakete bauen und installieren (paru, Anmeldebildschirm)
+        run: |
+          bash web/build-aur.sh /tmp/kiesel-aur
+          pacman -U --noconfirm /tmp/kiesel-aur/*.pkg.tar.zst
+          paru --version
+          dms-greeter --help 2>&1 | head -30 || true
+          pacman -Ql dux-greeter-bin | head -30
       - name: Shell starten und Bildschirmfotos machen
         run: OUT="$PWD/shell-test-out" bash web/shell/test/run.sh
       - uses: actions/upload-artifact@v4

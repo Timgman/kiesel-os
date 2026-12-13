@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# kiesel-hilfe [abschnitt] – öffnet die Kiesel-Hilfe als App-Fenster (z. B. kiesel-hilfe apps)
+page=file:///usr/share/kiesel-web/hilfe/index.html
+[[ -n ${1:-} ]] && page="$page#$1"
+exec chromium --app="$page" --class=kiesel-help

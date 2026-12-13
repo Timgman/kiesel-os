@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Kiesel Themed Icons
-Exec=/usr/local/bin/kiesel-icons
-NoDisplay=true
-X-KDE-autostart-phase=1

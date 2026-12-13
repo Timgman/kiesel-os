@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # kiesel-icons – Themed Icons wie auf Pixel-Handys: einfarbige Symbole auf gerundeten
-# Kacheln, eingefärbt mit der Akzentfarbe (die Plasma aus dem Hintergrundbild nimmt).
+# Kacheln, eingefärbt mit den Material-You-Farben der Kiesel-Shell (aus dem Hintergrundbild).
 #
 #   kiesel-icons            Symbole neu erzeugen (passiert automatisch beim Anmelden
 #                           und wenn sich Akzentfarbe oder Hell/Dunkel ändern)
@@ -15,8 +15,8 @@
 #   ~/.config/kiesel/icons/glyphs/*.svg  eigene Symbole (einfarbige SVGs)
 #
 # Beispiel icons.conf:
-#   style=dark          # dark = dunkle Kachel/helles Symbol, light = umgekehrt, auto = wie das Farbschema
-#   tile=#1f2a3a        # feste Kachelfarbe statt aus der Akzentfarbe (optional)
+#   style=auto          # auto = wie Hell/Dunkel der Shell, dark = dunkle Kachel, light = helle Kachel
+#   tile=#1f2a3a        # feste Kachelfarbe statt aus dem Hintergrundbild (optional)
 #   glyph=#bcd3f5       # feste Symbolfarbe (optional)
 #   radius=18           # Rundung der Kacheln: 0 = eckig, 18 = Squircle, 30 = Kreis
 set -euo pipefail
@@ -41,12 +41,6 @@ hue() {
     awk -F, '{r=$1/255;g=$2/255;b=$3/255; mx=r;if(g>mx)mx=g;if(b>mx)mx=b; mn=r;if(g<mn)mn=g;if(b<mn)mn=b;
         d=mx-mn; if(d==0){print 220;exit} if(mx==r)h=(g-b)/d%6; else if(mx==g)h=(b-r)/d+2; else h=(r-g)/d+4;
         h*=60; if(h<0)h+=360; printf "%d\n", h}' <<<"$1"
-}
-
-kread() {  # kread DATEI GRUPPE SCHLÜSSEL
-    if command -v kreadconfig6 >/dev/null; then
-        kreadconfig6 --file "$1" --group "$2" --key "$3" 2>/dev/null || true
-    fi
 }
 
 conf() {  # conf SCHLÜSSEL STANDARD
@@ -116,19 +110,19 @@ SVG
     rm -rf "$dest.old"
 }
 
-apply_icon_theme() {  # Plasma auf ein Symbol-Design umstellen und neu zeichnen lassen
-    local t=$1 tool
-    for tool in /usr/lib/plasma-changeicons /usr/libexec/plasma-changeicons; do
-        if [[ -x $tool ]]; then "$tool" "$t" >/dev/null 2>&1 && return 0; fi
-    done
-    command -v kwriteconfig6 >/dev/null && kwriteconfig6 --file kdeglobals --group Icons --key Theme "$t"
-    notify_change
+apply_icon_theme() {  # GTK-Programme auf ein Symbol-Design umstellen
+    command -v gsettings >/dev/null || return 0
+    gsettings set org.gnome.desktop.interface icon-theme "$1" 2>/dev/null || true
 }
 
-notify_change() {
-    rm -f "${XDG_CACHE_HOME:-$HOME/.cache}"/icon-cache.kcache 2>/dev/null || true
-    command -v dbus-send >/dev/null && dbus-send --session --type=signal /KIconLoader \
-        org.kde.KIconLoader.iconChanged int32:0 2>/dev/null || true
+notify_change() {  # Programme laden geänderte Symbole, wenn das Design kurz wechselt
+    command -v gsettings >/dev/null || return 0
+    local cur
+    cur=$( { gsettings get org.gnome.desktop.interface icon-theme 2>/dev/null || true; } | tr -d "'")
+    [[ $cur == "$THEME" ]] || return 0
+    gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark 2>/dev/null || true
+    sleep 0.3
+    gsettings set org.gnome.desktop.interface icon-theme "$THEME" 2>/dev/null || true
 }
 
 # ---------------------------------------------------------------- Aufruf
@@ -152,23 +146,34 @@ esac
 
 [[ -f $CFG/icons-off ]] && exit 0
 
-# Akzentfarbe: von Plasma gesetzt (auch "aus Hintergrundbild"), sonst Breeze-Blau
-accent=$(kread kdeglobals General AccentColor)
-[[ $accent =~ ^[0-9]+,[0-9]+,[0-9]+ ]] || accent="61,174,233"
-accent=$(cut -d, -f1-3 <<<"$accent")
-h=$(hue "$accent")
-
-style=$(conf style dark)
+# Farben: 1) feste Farben aus icons.conf, 2) Material-You-Palette der Kiesel-Shell,
+# 3) neutrales Blau als Rückfall
+CACHE=${XDG_CACHE_HOME:-$HOME/.cache}
+SESSION=${XDG_STATE_HOME:-$HOME/.local/state}/dms/session.json
+style=$(conf style auto)
 if [[ $style == auto ]]; then
-    scheme=$(kread kdeglobals General ColorScheme)
-    [[ $scheme == *Dark* ]] && style=dark || style=light
+    style=dark
+    [[ -f $SESSION ]] && [[ $(jq -r '.isLightMode // false' "$SESSION" 2>/dev/null) == true ]] && style=light
 fi
-if [[ $style == light ]]; then
-    bg=$(hsl "$h" 0.60 0.88); fg=$(hsl "$h" 0.45 0.28); parent=Papirus
-else
-    bg=$(hsl "$h" 0.32 0.28); fg=$(hsl "$h" 0.80 0.86); parent=Papirus-Dark
+[[ $style == dark ]] || style=light
+if [[ $style == light ]]; then parent=Papirus; else parent=Papirus-Dark; fi
+
+palette=$CACHE/dms/dms-colors.json
+col() { jq -r --arg m "$style" --arg k "$1" '.colors[$m][$k] // empty' "$palette" 2>/dev/null; }
+bg=""; fg=""
+if [[ -f $palette ]]; then
+    if [[ $style == dark ]]; then
+        bg=$(col surface_container_highest); fg=$(col primary_fixed_dim)       # wie Pixel im Dunkelmodus
+    else
+        bg=$(col primary_container); fg=$(col on_primary_container)          # wie Pixel im Hellmodus
+    fi
 fi
-bg=$(conf tile "$bg"); fg=$(conf glyph "$fg"); rx=$(conf radius 18)
+if [[ ! $bg =~ ^#[0-9a-fA-F]{6}$ || ! $fg =~ ^#[0-9a-fA-F]{6}$ ]]; then
+    if [[ $style == light ]]; then bg=$(hsl 215 0.60 0.88); fg=$(hsl 215 0.45 0.28)
+    else bg=$(hsl 215 0.32 0.28); fg=$(hsl 215 0.80 0.86); fi
+fi
+rx=18
+bg=$(conf tile "$bg"); fg=$(conf glyph "$fg"); rx=$(conf radius "$rx")
 [[ $bg =~ ^#[0-9a-fA-F]{6}$ && $fg =~ ^#[0-9a-fA-F]{6}$ ]] || { echo "kiesel-icons: ungültige Farbe in icons.conf" >&2; exit 2; }
 [[ $rx =~ ^[0-9]+$ ]] || rx=18
 

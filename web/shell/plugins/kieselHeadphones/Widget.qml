@@ -30,7 +30,7 @@ DesktopPluginComponent {
 
     Item {
         id: ringBox
-        readonly property real d: Math.min(root.wide ? root.height - 36 : root.width - 36, root.height - 70)
+        readonly property real d: root.wide ? root.height - 36 : Math.min(root.width - 36, root.height - 84)
         width: d
         height: d
         x: root.wide ? 18 : (root.width - d) / 2
@@ -53,13 +53,9 @@ DesktopPluginComponent {
     }
 
     Column {
-        anchors.left: root.wide ? ringBox.right : parent.left
-        anchors.leftMargin: root.wide ? 16 : 14
-        anchors.right: parent.right
-        anchors.rightMargin: 14
-        anchors.bottom: root.wide ? undefined : parent.bottom
-        anchors.bottomMargin: 14
-        anchors.verticalCenter: root.wide ? parent.verticalCenter : undefined
+        x: root.wide ? ringBox.x + ringBox.width + 16 : 14
+        y: root.wide ? (root.height - height) / 2 : ringBox.y + ringBox.height + 8
+        width: root.width - x - 14
         spacing: 2
 
         KieselText {

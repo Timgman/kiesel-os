@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# kiesel-live-setup – läuft nur im Live-System (vor SDDM): legt den Benutzer
-# "live" ohne Passwort an und meldet ihn automatisch in Plasma an.
+# kiesel-live-setup – läuft nur im Live-System (vor dem Anmeldebildschirm): legt den Benutzer
+# "live" ohne Passwort an und meldet ihn automatisch in Hyprland mit der Kiesel-Shell an.
 set -u
 
 if ! locale -a 2>/dev/null | grep -qi '^de_DE\.utf8$'; then
@@ -8,19 +8,17 @@ if ! locale -a 2>/dev/null | grep -qi '^de_DE\.utf8$'; then
 fi
 
 if ! id live >/dev/null 2>&1; then
-    useradd -m -G wheel -s /bin/bash -c "Kiesel Live" live
+    useradd -m -G wheel,video,input -s /bin/bash -c "Kiesel Live" live
     passwd -d live
-    # Ohne Passwort kann KWallet nicht entsperrt werden: Chromium soll im
+    # Ohne Passwort kann der Schlüsselbund nicht entsperrt werden: Chromium soll im
     # Live-System nicht danach fragen.
     echo '--password-store=basic' >> /home/live/.config/chromium-flags.conf
     chown live:live /home/live/.config/chromium-flags.conf
 fi
 install -Dm440 /dev/stdin /etc/sudoers.d/10-live <<<'live ALL=(ALL:ALL) NOPASSWD: ALL'
 
-# Automatische Anmeldung (Plasma auf Wayland), nur im Live-System
-install -Dm644 /dev/stdin /etc/sddm.conf.d/20-live-autologin.conf <<'SDDM'
-[Autologin]
-User=live
-Session=plasma
-Relogin=false
-SDDM
+# Flathub für Bazaar (falls das flatpak-Paket es nicht schon mitbringt)
+flatpak remote-add --if-not-exists --system flathub /usr/share/kiesel-web/flathub.flatpakrepo >/dev/null 2>&1 || true
+
+# Anmeldung: im Live-System automatisch, danach (Abmelden) der Kiesel-Anmeldebildschirm
+kiesel-greetd-config live

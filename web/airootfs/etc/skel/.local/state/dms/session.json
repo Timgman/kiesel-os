@@ -3,10 +3,10 @@
   "isLightMode": false,
   "barPinnedApps": [
     "chromium",
+    "kiesel-webapp-mail",
+    "kiesel-webapp-youtube",
     "org.gnome.Nautilus",
-    "kiesel-web-youtube",
     "io.github.kolunmi.Bazaar",
-    "org.gnome.Settings",
     "org.gnome.Console"
   ],
   "desktopWidgetInstancePositions": {

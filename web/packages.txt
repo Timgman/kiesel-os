@@ -52,7 +52,7 @@ xdg-desktop-portal-gtk
 dux-shell
 quickshell
 matugen
-dgop
+dux-gop
 qt6-multimedia
 qt6-wayland
 qt5-wayland
@@ -67,6 +67,9 @@ gnome-keyring
 greetd
 adw-gtk-theme
 khal
+jq
+zenity
+libnotify
 
 # --- Browser (Mittelpunkt des Systems) ---
 chromium
