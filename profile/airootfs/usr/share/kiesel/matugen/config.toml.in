@@ -1,0 +1,19 @@
+# Kiesel OS – matugen-Konfiguration (wird von kiesel-theme nach
+# ~/.config/kiesel/matugen.toml kopiert; @HOME@ wird ersetzt)
+[config]
+
+[templates.gtk4]
+input_path = '/usr/share/kiesel/templates/gtk4.css'
+output_path = '@HOME@/.config/gtk-4.0/gtk.css'
+
+[templates.gtk3]
+input_path = '/usr/share/kiesel/templates/gtk3.css'
+output_path = '@HOME@/.config/gtk-3.0/gtk.css'
+
+[templates.shell]
+input_path = '/usr/share/kiesel/templates/gnome-shell.css'
+output_path = '@HOME@/.cache/kiesel/gnome-shell.css'
+
+[templates.colors]
+input_path = '/usr/share/kiesel/templates/colors.sh'
+output_path = '@HOME@/.cache/kiesel/colors.sh'

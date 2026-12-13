@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kiesel Farben
+Comment=Erzeugt dynamische Akzentfarben aus dem Hintergrundbild
+Exec=/usr/local/bin/kiesel-theme-watch
+OnlyShowIn=GNOME;
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

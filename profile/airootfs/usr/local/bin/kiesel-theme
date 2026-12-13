@@ -1,0 +1,135 @@
+#!/usr/bin/env bash
+# kiesel-theme – erzeugt Material-You-Farben aus dem aktuellen Hintergrundbild
+# und wendet sie auf GNOME Shell, GTK4/libadwaita- und GTK3-Apps an.
+#
+#   kiesel-theme          Farben neu erzeugen
+#   kiesel-theme --off    Automatik abschalten und Standard-Look wiederherstellen
+#   kiesel-theme --on     Automatik wieder einschalten
+set -euo pipefail
+
+CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kiesel"
+CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/kiesel"
+THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Kiesel/gnome-shell"
+DISABLED="$CONF_DIR/disabled"
+SHARE=/usr/share/kiesel
+FALLBACK_COLOR="#3f8f9f"
+MARKER="Kiesel OS"
+
+log() { echo "kiesel-theme: $*" >&2; }
+
+has_key() { gsettings range "$1" "$2" >/dev/null 2>&1; }
+
+reload_shell_theme() {
+    has_key org.gnome.shell.extensions.user-theme name || return 0
+    gsettings set org.gnome.shell.extensions.user-theme name ''
+    sleep 0.3
+    gsettings set org.gnome.shell.extensions.user-theme name "${1:-Kiesel}"
+}
+
+remove_generated() {
+    local f
+    for f in "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0/gtk.css" \
+             "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css"; do
+        if [[ -f $f ]] && grep -q "$MARKER" "$f"; then rm -f "$f"; fi
+    done
+    rm -rf "${THEME_DIR%/gnome-shell}"
+}
+
+case "${1:-}" in
+    --off)
+        mkdir -p "$CONF_DIR"; touch "$DISABLED"
+        remove_generated
+        gsettings reset org.gnome.desktop.interface accent-color 2>/dev/null || true
+        has_key org.gnome.shell.extensions.user-theme name && \
+            gsettings set org.gnome.shell.extensions.user-theme name ''
+        log "dynamische Farben aus. Wieder an: kiesel-theme --on"
+        exit 0 ;;
+    --on)
+        rm -f "$DISABLED" ;;
+    -h|--help)
+        sed -n '2,8p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    "") ;;
+    *) log "unbekannte Option: $1"; exit 2 ;;
+esac
+
+[[ -e $DISABLED ]] && exit 0
+command -v matugen >/dev/null || { log "matugen fehlt (sudo pacman -S matugen)"; exit 1; }
+
+# Hell oder dunkel?
+if [[ $(gsettings get org.gnome.desktop.interface color-scheme) == "'prefer-dark'" ]]; then
+    mode=dark; key=picture-uri-dark
+else
+    mode=light; key=picture-uri
+fi
+
+# Pfad des Hintergrundbildes ermitteln (file:///… mit %-Kodierung)
+uri=$(gsettings get org.gnome.desktop.background "$key")
+uri=${uri#\'}; uri=${uri%\'}
+path=${uri#file://}
+path=$(printf '%b' "${path//%/\\x}")
+
+src=(color hex "$FALLBACK_COLOR")
+if [[ -f $path ]]; then
+    case "${path,,}" in
+        *.png|*.jpg|*.jpeg|*.webp|*.bmp|*.gif|*.tif|*.tiff) src=(image "$path") ;;
+        *) log "Format nicht unterstützt ($path), nutze Standardfarbe" ;;
+    esac
+fi
+
+mkdir -p "$CONF_DIR" "$CACHE_DIR" "$THEME_DIR" \
+         "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-4.0" "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0"
+sed "s|@HOME@|$HOME|g" "$SHARE/matugen/config.toml.in" > "$CONF_DIR/matugen.toml"
+
+# Neuere matugen-Versionen fragen sonst interaktiv nach der Quellfarbe.
+extra=()
+if matugen --help 2>&1 | grep -q -- '--source-color-index'; then
+    extra+=(--source-color-index 0)
+fi
+
+if ! matugen "${src[@]}" --mode "$mode" --config "$CONF_DIR/matugen.toml" "${extra[@]}" </dev/null >/dev/null 2>"$CACHE_DIR/matugen.log"; then
+    log "matugen fehlgeschlagen, Details: $CACHE_DIR/matugen.log"
+    exit 1
+fi
+
+# GNOME-Shell-Theme: auf dem passenden Standard-Stylesheet aufbauen
+base="gnome-shell.css"
+if gresource list /usr/share/gnome-shell/gnome-shell-theme.gresource 2>/dev/null \
+        | grep -qx "/org/gnome/shell/theme/gnome-shell-$mode.css"; then
+    base="gnome-shell-$mode.css"
+fi
+sed "s|@@BASE@@|$base|" "$CACHE_DIR/gnome-shell.css" > "$THEME_DIR/gnome-shell.css"
+
+# Nächstliegende GNOME-Akzentfarbe wählen (für Apps, die keine eigene CSS lesen)
+# shellcheck source=/dev/null
+. "$CACHE_DIR/colors.sh"
+accent=$(gawk -v hex="${KIESEL_PRIMARY#\#}" 'BEGIN {
+    r = strtonum("0x" substr(hex,1,2))/255; g = strtonum("0x" substr(hex,3,2))/255; b = strtonum("0x" substr(hex,5,2))/255
+    max = r; if (g > max) max = g; if (b > max) max = b
+    min = r; if (g < min) min = g; if (b < min) min = b
+    c = max - min
+    if (c < 0.08) { print "slate"; exit }
+    if (max == r)      h = 60 * (((g - b) / c) % 6)
+    else if (max == g) h = 60 * (((b - r) / c) + 2)
+    else               h = 60 * (((r - g) / c) + 4)
+    if (h < 0) h += 360
+    if (h < 15 || h >= 345) print "red"
+    else if (h < 45)  print "orange"
+    else if (h < 70)  print "yellow"
+    else if (h < 160) print "green"
+    else if (h < 200) print "teal"
+    else if (h < 255) print "blue"
+    else if (h < 290) print "purple"
+    else print "pink"
+}')
+if has_key org.gnome.desktop.interface accent-color; then
+    gsettings set org.gnome.desktop.interface accent-color "$accent" || true
+fi
+
+# GTK3-Apps: adw-gtk3 passend zum Modus
+if [[ -d /usr/share/themes/adw-gtk3 ]]; then
+    if [[ $mode == dark ]]; then gtk3=adw-gtk3-dark; else gtk3=adw-gtk3; fi
+    gsettings set org.gnome.desktop.interface gtk-theme "$gtk3"
+fi
+
+reload_shell_theme Kiesel
+log "fertig: $mode, Primärfarbe $KIESEL_PRIMARY, GNOME-Akzent $accent"

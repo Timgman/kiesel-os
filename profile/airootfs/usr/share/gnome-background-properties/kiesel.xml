@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE wallpapers SYSTEM "gnome-wp-list.dtd">
+<wallpapers>
+  <wallpaper deleted="false">
+    <name>Kiesel Meer</name>
+    <filename>/usr/share/backgrounds/kiesel/meer.png</filename>
+    <filename-dark>/usr/share/backgrounds/kiesel/meer.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Kiesel Wald</name>
+    <filename>/usr/share/backgrounds/kiesel/wald.png</filename>
+    <filename-dark>/usr/share/backgrounds/kiesel/wald.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Kiesel Sand</name>
+    <filename>/usr/share/backgrounds/kiesel/sand.png</filename>
+    <filename-dark>/usr/share/backgrounds/kiesel/sand.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+  <wallpaper deleted="false">
+    <name>Kiesel Flieder</name>
+    <filename>/usr/share/backgrounds/kiesel/flieder.png</filename>
+    <filename-dark>/usr/share/backgrounds/kiesel/flieder.png</filename-dark>
+    <options>zoom</options>
+    <shade_type>solid</shade_type>
+  </wallpaper>
+</wallpapers>

@@ -1,0 +1,92 @@
+# Kiesel OS – Pakete für Live-System UND installiertes System
+# (eine Zeile pro Paket, alles aus den offiziellen Arch-Repos core/extra)
+
+# --- Basis ---
+base
+linux
+linux-headers
+linux-firmware
+amd-ucode
+sof-firmware
+mkinitcpio
+e2fsprogs
+dosfstools
+dconf
+sudo
+zram-generator
+man-db
+nano
+git
+wget
+bash-completion
+fwupd
+
+# --- Grafik: AMD Ryzen 3 3200U / Radeon Vega 3 (amdgpu) ---
+mesa
+vulkan-radeon
+mesa-utils
+vulkan-tools
+libva-utils
+
+# --- Netzwerk, Bluetooth, Audio, Energie ---
+networkmanager
+wpa_supplicant
+bluez
+bluez-utils
+pipewire
+pipewire-pulse
+pipewire-alsa
+pipewire-jack
+wireplumber
+power-profiles-daemon
+
+# --- GNOME-Desktop ---
+gdm
+gnome-shell
+gnome-session
+gnome-settings-daemon
+gnome-control-center
+gnome-keyring
+gnome-shell-extensions
+gnome-tweaks
+gnome-console
+gnome-text-editor
+gnome-system-monitor
+gnome-disk-utility
+gnome-calculator
+gnome-calendar
+gnome-clocks
+gnome-weather
+gnome-characters
+gnome-font-viewer
+gnome-backgrounds
+gnome-user-docs
+nautilus
+loupe
+papers
+file-roller
+baobab
+xdg-user-dirs-gtk
+xdg-desktop-portal-gnome
+gvfs
+gvfs-mtp
+gvfs-gphoto2
+flatpak
+firefox
+firefox-i18n-de
+
+# --- Material-You-Look (offene Assets) ---
+matugen
+adw-gtk-theme
+papirus-icon-theme
+ttf-roboto
+ttf-roboto-mono
+noto-fonts
+noto-fonts-emoji
+
+# --- Multimedia ---
+gst-plugins-good
+gst-plugins-bad
+gst-plugins-ugly
+gst-libav
+ffmpeg

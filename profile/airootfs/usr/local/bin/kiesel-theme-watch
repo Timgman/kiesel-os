@@ -1,0 +1,12 @@
+#!/usr/bin/env bash
+# kiesel-theme-watch – läuft in der GNOME-Sitzung (Autostart) und erzeugt die
+# Farben neu, sobald Hintergrundbild oder Hell/Dunkel-Modus wechseln.
+kiesel-theme || true
+dconf watch /org/gnome/desktop/ | while read -r line; do
+    case $line in
+        /org/gnome/desktop/background/picture-uri*|/org/gnome/desktop/interface/color-scheme)
+            # mehrere Änderungen kurz hintereinander zusammenfassen
+            while read -r -t 1 _; do :; done
+            kiesel-theme || true ;;
+    esac
+done

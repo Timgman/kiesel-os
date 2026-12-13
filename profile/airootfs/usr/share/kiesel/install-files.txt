@@ -1,0 +1,15 @@
+# Dateien, die kiesel-install vom Live-System ins installierte System kopiert.
+# Platzhalter (*) sind erlaubt; fehlende Einträge werden übersprungen.
+/usr/local/bin/kiesel-theme
+/usr/local/bin/kiesel-theme-watch
+/usr/share/kiesel
+/usr/share/backgrounds/kiesel
+/usr/share/gnome-background-properties/kiesel.xml
+/usr/share/glib-2.0/schemas/90_kiesel.gschema.override
+/usr/share/icons/Bibata-*
+/etc/xdg/autostart/kiesel-theme.desktop
+/etc/systemd/zram-generator.conf
+/etc/X11/xorg.conf.d/00-keyboard.conf
+/etc/locale.gen
+/etc/locale.conf
+/etc/vconsole.conf

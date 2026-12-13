@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Kiesel OS installieren
+Comment=Kiesel OS auf die Festplatte installieren
+Exec=kgx -- sudo /usr/local/bin/kiesel-install
+Icon=system-software-install
+Terminal=false
+Categories=System;

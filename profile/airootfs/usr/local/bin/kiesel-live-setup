@@ -1,0 +1,21 @@
+#!/usr/bin/env bash
+# kiesel-live-setup – läuft nur im Live-System (vor GDM): legt den Benutzer
+# "live" ohne Passwort an und bereitet den Desktop vor.
+set -u
+
+if ! locale -a 2>/dev/null | grep -qi '^de_DE\.utf8$'; then
+    locale-gen
+fi
+
+if ! id live >/dev/null 2>&1; then
+    useradd -m -G wheel -s /bin/bash -c "Kiesel Live" live
+    passwd -d live
+fi
+install -Dm440 /dev/stdin /etc/sudoers.d/10-live <<<'live ALL=(ALL:ALL) NOPASSWD: ALL'
+
+# Im Live-System den Installer ins Dock legen
+cat > /usr/share/glib-2.0/schemas/91_kiesel-live.gschema.override <<'OVR'
+[org.gnome.shell]
+favorite-apps=['kiesel-install.desktop', 'firefox.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Console.desktop', 'org.gnome.Settings.desktop']
+OVR
+glib-compile-schemas /usr/share/glib-2.0/schemas

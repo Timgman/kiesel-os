@@ -1,0 +1,103 @@
+/* Kiesel OS – GNOME-Shell-Theme, von kiesel-theme erzeugt (matugen).
+   Baut auf dem Standard-Theme auf und ändert nur Farben und Formen. */
+@import url("resource:///org/gnome/shell/theme/@@BASE@@");
+
+/* ---------- Schnelleinstellungen: Pixel-artige Pillen ---------- */
+.quick-settings {
+  border-radius: 32px;
+  padding: 18px;
+  background-color: {{colors.surface_container.default.hex}};
+  color: {{colors.on_surface.default.hex}};
+}
+.quick-settings-grid { spacing-rows: 12px; spacing-columns: 12px; }
+
+.quick-toggle,
+.quick-toggle-has-menu .quick-toggle,
+.quick-toggle-has-menu .quick-toggle-menu-button {
+  min-height: 56px;
+  background-color: {{colors.surface_container_highest.default.hex}};
+  color: {{colors.on_surface.default.hex}};
+}
+.quick-toggle:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:hover {
+  background-color: {{colors.surface_bright.default.hex}};
+}
+.quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle:checked,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked {
+  background-color: {{colors.primary.default.hex}};
+  color: {{colors.on_primary.default.hex}};
+}
+.quick-toggle:checked:hover,
+.quick-toggle-has-menu .quick-toggle-menu-button:checked:hover {
+  background-color: {{colors.primary_fixed_dim.default.hex}};
+}
+.quick-toggle-menu {
+  border-radius: 28px;
+  background-color: {{colors.surface_container_high.default.hex}};
+}
+
+/* dicke Schieberegler wie bei Android */
+.slider {
+  -barlevel-height: 16px;
+  -barlevel-background-color: {{colors.secondary_container.default.hex}};
+  -barlevel-active-background-color: {{colors.primary.default.hex}};
+  -slider-handle-radius: 10px;
+  color: {{colors.primary.default.hex}};
+}
+.quick-slider .icon-button { border-radius: 999px; }
+
+/* ---------- Leiste ---------- */
+#panel .panel-button { border-radius: 999px; }
+#panel .panel-button:active,
+#panel .panel-button:checked {
+  background-color: {{colors.secondary_container.default.hex}};
+  color: {{colors.on_secondary_container.default.hex}};
+}
+
+/* ---------- Menüs, Kalender, Benachrichtigungen ---------- */
+.popup-menu-content,
+.candidate-popup-content {
+  border-radius: 28px;
+  background-color: {{colors.surface_container.default.hex}};
+  color: {{colors.on_surface.default.hex}};
+}
+.popup-menu-item { border-radius: 999px; }
+.popup-menu-item:checked,
+.popup-menu-item.selected { background-color: {{colors.secondary_container.default.hex}}; }
+
+.message {
+  border-radius: 24px;
+  background-color: {{colors.surface_container_high.default.hex}};
+}
+.calendar .calendar-day.calendar-today,
+.calendar .calendar-today {
+  background-color: {{colors.primary.default.hex}};
+  color: {{colors.on_primary.default.hex}};
+  border-radius: 999px;
+}
+
+/* ---------- Übersicht, Dock, Suche, Dialoge, OSD ---------- */
+.dash-background {
+  border-radius: 28px;
+  background-color: {{colors.surface_container.default.rgba}};
+}
+.search-entry {
+  border-radius: 999px;
+  background-color: {{colors.surface_container_high.default.hex}};
+  color: {{colors.on_surface.default.hex}};
+}
+.search-entry:focus { border-color: {{colors.primary.default.hex}}; }
+.modal-dialog {
+  border-radius: 28px;
+  background-color: {{colors.surface_container_high.default.hex}};
+}
+.modal-dialog .modal-dialog-button-box .button { border-radius: 999px; }
+.osd-window {
+  border-radius: 999px;
+  background-color: {{colors.surface_container_high.default.hex}};
+  color: {{colors.on_surface.default.hex}};
+}
+.button.default,
+.button:focus:default { background-color: {{colors.primary.default.hex}}; color: {{colors.on_primary.default.hex}}; }
+.toggle-switch:checked { background-color: {{colors.primary.default.hex}}; }
