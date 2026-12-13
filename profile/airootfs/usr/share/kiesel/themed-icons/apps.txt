@@ -1,0 +1,24 @@
+# Kiesel OS – Themed Icons: welche App welches Symbol bekommt.
+# Format: <Icon-Name aus der .desktop-Datei>  <Datei in glyphs/ ohne .svg>
+# Apps, die hier fehlen, behalten ihr buntes Papirus-Icon.
+firefox                     public
+org.gnome.Nautilus          folder-fill
+org.gnome.Console           terminal
+org.gnome.TextEditor        edit_note
+org.gnome.Settings          settings
+org.gnome.Calculator        calculate
+org.gnome.Calendar          calendar_today
+org.gnome.clocks            schedule
+org.gnome.Weather           partly_cloudy_day
+org.gnome.SystemMonitor     monitor_heart
+org.gnome.DiskUtility       hard_drive
+org.gnome.Loupe             image
+org.gnome.Papers            description
+org.gnome.Characters        emoji_symbols
+org.gnome.baobab            pie_chart
+org.gnome.FileRoller        folder_zip
+org.gnome.tweaks            tune
+org.gnome.font-viewer       font_download
+org.gnome.Extensions        extension
+org.gnome.Yelp              help
+system-software-install     install_desktop

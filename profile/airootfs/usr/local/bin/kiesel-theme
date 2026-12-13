@@ -5,12 +5,17 @@
 #   kiesel-theme          Farben neu erzeugen
 #   kiesel-theme --off    Automatik abschalten und Standard-Look wiederherstellen
 #   kiesel-theme --on     Automatik wieder einschalten
+#
+# Themed Icons (einfarbige Kachel-Icons) einzeln abschalten:
+#   touch ~/.config/kiesel/no-themed-icons && kiesel-theme
 set -euo pipefail
 
 CONF_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/kiesel"
 CACHE_DIR="${XDG_CACHE_HOME:-$HOME/.cache}/kiesel"
 THEME_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/themes/Kiesel/gnome-shell"
 DISABLED="$CONF_DIR/disabled"
+NO_ICONS="$CONF_DIR/no-themed-icons"
+ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/Kiesel"
 SHARE=/usr/share/kiesel
 FALLBACK_COLOR="#3f8f9f"
 MARKER="Kiesel OS"
@@ -32,7 +37,14 @@ remove_generated() {
              "${XDG_CONFIG_HOME:-$HOME/.config}/gtk-3.0/gtk.css"; do
         if [[ -f $f ]] && grep -q "$MARKER" "$f"; then rm -f "$f"; fi
     done
-    rm -rf "${THEME_DIR%/gnome-shell}"
+    rm -rf "${THEME_DIR%/gnome-shell}" "$ICON_DIR"
+}
+
+# Icon-Theme neu laden (GNOME liest geänderte Dateien bei gleichem Namen nicht neu)
+set_icon_theme() {  # $1 = Theme, $2 = Zwischenstufe (Eltern-Theme)
+    gsettings set org.gnome.desktop.interface icon-theme "$2" 2>/dev/null || true
+    sleep 0.2
+    gsettings set org.gnome.desktop.interface icon-theme "$1"
 }
 
 case "${1:-}" in
@@ -40,6 +52,7 @@ case "${1:-}" in
         mkdir -p "$CONF_DIR"; touch "$DISABLED"
         remove_generated
         gsettings reset org.gnome.desktop.interface accent-color 2>/dev/null || true
+        gsettings reset org.gnome.desktop.interface icon-theme 2>/dev/null || true
         has_key org.gnome.shell.extensions.user-theme name && \
             gsettings set org.gnome.shell.extensions.user-theme name ''
         log "dynamische Farben aus. Wieder an: kiesel-theme --on"
@@ -129,6 +142,26 @@ fi
 if [[ -d /usr/share/themes/adw-gtk3 ]]; then
     if [[ $mode == dark ]]; then gtk3=adw-gtk3-dark; else gtk3=adw-gtk3; fi
     gsettings set org.gnome.desktop.interface gtk-theme "$gtk3"
+fi
+
+# Themed Icons im Pixel-Stil (Kachel- und Symbolfarbe aus dem Farbschema)
+if [[ -e $NO_ICONS ]] || ! command -v kiesel-icons >/dev/null; then
+    rm -rf "$ICON_DIR"
+    if [[ $(gsettings get org.gnome.desktop.interface icon-theme) == "'Kiesel'" ]]; then
+        if [[ $mode == dark ]]; then gsettings set org.gnome.desktop.interface icon-theme Papirus-Dark
+        else gsettings set org.gnome.desktop.interface icon-theme Papirus; fi
+    fi
+else
+    if [[ $mode == dark ]]; then
+        icon_bg=$KIESEL_ICON_BG_DARK; icon_fg=$KIESEL_ICON_FG_DARK
+    else
+        icon_bg=$KIESEL_ICON_BG_LIGHT; icon_fg=$KIESEL_ICON_FG_LIGHT
+    fi
+    if kiesel-icons "$mode" "$icon_bg" "$icon_fg"; then
+        if [[ $mode == dark ]]; then set_icon_theme Kiesel Papirus-Dark; else set_icon_theme Kiesel Papirus; fi
+    else
+        log "Themed Icons konnten nicht erzeugt werden"
+    fi
 fi
 
 reload_shell_theme Kiesel

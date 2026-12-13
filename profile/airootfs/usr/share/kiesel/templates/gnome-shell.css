@@ -47,8 +47,16 @@
 }
 .quick-slider .icon-button { border-radius: 999px; }
 
-/* ---------- Leiste ---------- */
-#panel .panel-button { border-radius: 999px; }
+/* ---------- Leiste: durchsichtig wie die Statusleiste beim Pixel ---------- */
+#panel,
+#panel:overview { background-color: transparent; }
+#panel .panel-button {
+  border-radius: 999px;
+  color: #ffffff;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+  icon-shadow: 0 1px 3px rgba(0, 0, 0, 0.55);
+}
+#panel .panel-button:hover { background-color: rgba(255, 255, 255, 0.14); }
 #panel .panel-button:active,
 #panel .panel-button:checked {
   background-color: {{colors.secondary_container.default.hex}};
@@ -79,9 +87,15 @@
 
 /* ---------- Übersicht, Dock, Suche, Dialoge, OSD ---------- */
 .dash-background {
-  border-radius: 28px;
+  border-radius: 999px;
   background-color: {{colors.surface_container.default.rgba}};
 }
+/* Dock (Dash to Dock) als Pille, mit Abstand zum Bildschirmrand */
+#dashtodockContainer #dash .dash-background,
+#dashtodockContainer.bottom #dash .dash-background {
+  border-radius: 999px;
+}
+#dashtodockContainer.bottom #dash { margin-bottom: 10px; }
 .search-entry {
   border-radius: 999px;
   background-color: {{colors.surface_container_high.default.hex}};
